@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("ask", help="answer one question")
     a.add_argument("question")
     a.add_argument("--trace", action="store_true", help="print the step-by-step trace")
+    a.add_argument("--ics", type=Path, help="save the deadline calendar here when the question asks for a reminder")
     e = sub.add_parser("eval", help="run the evaluation set")
     e.add_argument("--judge", action="store_true", help="also score answers with an LLM judge")
     e.add_argument("--out", type=Path, help="write full results JSON here")
@@ -46,7 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "ask":
         r = answer(args.question, llm, kb, s, use_llm_judge=not args.offline)
         print(r.answer)
-        print(f"\n[{r.status} · {r.llm_calls} LLM calls · {r.seconds}s · citations: {', '.join(r.citations) or '-'}]")
+        print(f"\n[{r.status} · intent {r.intent} · {r.llm_calls} LLM calls · {r.seconds}s · citations: {', '.join(r.citations) or '-'}]")
+        if args.ics and r.ics:
+            args.ics.write_text(r.ics, encoding="utf-8")
+            print(f"calendar saved to {args.ics}")
         if args.trace:
             for t in r.trace:
                 print(json.dumps(t, ensure_ascii=False))

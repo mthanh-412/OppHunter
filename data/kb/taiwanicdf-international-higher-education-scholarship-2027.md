@@ -1,7 +1,7 @@
 # TaiwanICDF International Higher Education Scholarship 2027
 
 ## Key facts
-TaiwanICDF International Higher Education Scholarship 2027 is provided by the Taiwan International Cooperation and Development Fund. Level: bachelor's, master's or PhD, depending on the participating programme. Funding: full scholarship package; exact coverage depends on the university and programme. Application deadline: 2027-03-15. Status: open. Official page: 
+TaiwanICDF International Higher Education Scholarship 2027 is provided by the Taiwan International Cooperation and Development Fund. Level: bachelor's, master's or PhD, depending on the participating programme. Funding: full scholarship package; exact coverage depends on the university and programme. Application deadline: 2027-03-15. Official page: 
 https://www.icdf.org.tw/wSite/ct?ctNode=31280&mp=2&xItem=12505.
 
 ## Eligibility

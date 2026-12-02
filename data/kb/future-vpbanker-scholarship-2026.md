@@ -1,7 +1,7 @@
 # Future VPBanker Scholarship 2026
 
 ## Key facts
-Future VPBanker Scholarship 2026 is offered by Vietnam Prosperity Joint Stock Commercial Bank (VPBank) to university students. Level: undergraduate, mainly Year 3 and final-year students. Funding: cash award of up to VND 20 million, potential internship opportunities, an employer-brand ambassador role and access to the VPBank Young Talents final interview. Application deadline: 2026-10-11. Status: closed. Official page: 
+Future VPBanker Scholarship 2026 is offered by Vietnam Prosperity Joint Stock Commercial Bank (VPBank) to university students. Level: undergraduate, mainly Year 3 and final-year students. Funding: cash award of up to VND 20 million, potential internship opportunities, an employer-brand ambassador role and access to the VPBank Young Talents final interview. Application deadline: 2026-10-11. Official page: 
 https://hr.vpbank.com.vn/ta/FutureVPBanker/index.html.
 
 ## Eligibility

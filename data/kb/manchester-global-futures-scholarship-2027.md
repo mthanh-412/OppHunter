@@ -1,7 +1,7 @@
 # Global Futures Scholarship 2027
 
 ## Key facts
-Global Futures Scholarship 2027 is offered by the University of Manchester to eligible international students. Level: undergraduate and master's. Funding: partial merit-based tuition scholarships; value and duration vary by country, region and programme. Application deadline: not specified. Status: not specified. Official page: 
+Global Futures Scholarship 2027 is offered by the University of Manchester to eligible international students. Level: undergraduate and master's. Funding: partial merit-based tuition scholarships; value and duration vary by country, region and programme. Application deadline: not specified. Official page: 
 https://www.manchester.ac.uk/study/international/finance-and-scholarships/funding/global-futures-scholarship/index.htm.
 
 ## Eligibility

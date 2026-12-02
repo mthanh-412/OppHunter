@@ -1,7 +1,7 @@
 # International Excellence Scholarship (January/March 2027 entry)
 
 ## Key facts
-International Excellence Scholarship (January/March 2027 entry) is offered by Swansea University to eligible international students. Level: undergraduate and postgraduate taught. Funding: tuition-fee reduction of up to GBP 5,000 in Year 1; eligible undergraduate recipients may receive an additional GBP 2,000 in Year 2 if they achieve at least a 70% average. Application deadline: 2026-11-27. Status: open. Official page: 
+International Excellence Scholarship (January/March 2027 entry) is offered by Swansea University to eligible international students. Level: undergraduate and postgraduate taught. Funding: tuition-fee reduction of up to GBP 5,000 in Year 1; eligible undergraduate recipients may receive an additional GBP 2,000 in Year 2 if they achieve at least a 70% average. Application deadline: 2026-11-27. Official page: 
 https://www.swansea.ac.uk/international-students/my-finances/international-scholarships/international-excellence-scholarships/.
 
 ## Eligibility

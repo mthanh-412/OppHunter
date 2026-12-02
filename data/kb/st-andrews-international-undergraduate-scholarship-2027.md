@@ -1,7 +1,7 @@
 # International Undergraduate Scholarship 2027
 
 ## Key facts
-International Undergraduate Scholarship 2027 is offered by the University of St Andrews to overseas-fee undergraduate entrants. Level: undergraduate. Funding: annual tuition-fee support assessed according to financial need. Application deadline: 2027-01-27. Status: open. Official page: 
+International Undergraduate Scholarship 2027 is offered by the University of St Andrews to overseas-fee undergraduate entrants. Level: undergraduate. Funding: annual tuition-fee support assessed according to financial need. Application deadline: 2027-01-27. Official page: 
 https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/undergraduate-scholarships/international-undergraduate-scholarship/.
 
 ## Eligibility

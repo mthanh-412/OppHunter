@@ -1,7 +1,7 @@
 # Aalto University Excellence Scholarship 2027
 
 ## Key facts
-Aalto University Excellence Scholarship 2027 is offered by Aalto University to high-achieving fee-paying students in eligible English-taught programmes. Level: bachelor's and master's. Funding: 100% tuition-fee waiver for the target duration of the degree; living costs are not covered. Application deadline: 2027-01-22. Status: open. Official page:
+Aalto University Excellence Scholarship 2027 is offered by Aalto University to high-achieving fee-paying students in eligible English-taught programmes. Level: bachelor's and master's. Funding: 100% tuition-fee waiver for the target duration of the degree; living costs are not covered. Application deadline: 2027-01-22. Official page:
 https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees.
 
 ## Eligibility

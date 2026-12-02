@@ -1,7 +1,7 @@
 # Global Sustainability Leaders Scholarship 2027
 
 ## Key facts
-Global Sustainability Leaders Scholarship 2027 is offered by the University of Reading to international undergraduate applicants. Level: undergraduate. Funding: GBP 6,000 per year for up to four years towards living costs, together with a scholarship development scheme. Application deadline: 2027-01-18. Status: open. Official page: 
+Global Sustainability Leaders Scholarship 2027 is offered by the University of Reading to international undergraduate applicants. Level: undergraduate. Funding: GBP 6,000 per year for up to four years towards living costs, together with a scholarship development scheme. Application deadline: 2027-01-18. Official page: 
 https://www.reading.ac.uk/ready-to-study/study/fees-and-funding/scholarships/international-scholarships.
 
 ## Eligibility

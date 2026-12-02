@@ -18,6 +18,10 @@ _PATTERNS = [
 ]
 
 
+# Ngày tháng (2027-01-22, 22/01/2027, 22-01-2027) không phải số điện thoại.
+_DATE = re.compile(r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}")
+
+
 def _luhn_ok(digits: str) -> bool:
     nums = [int(d) for d in digits][::-1]
     total = sum(n if i % 2 == 0 else (n * 2 - 9 if n * 2 > 9 else n * 2) for i, n in enumerate(nums))
@@ -43,6 +47,8 @@ def mask(text: str) -> tuple[str, PiiMap]:
         def repl(m: re.Match, kind=kind) -> str:
             raw = m.group(0)
             if kind == "CARD" and not _luhn_ok(re.sub(r"\D", "", raw)):
+                return raw
+            if kind == "PHONE" and _DATE.fullmatch(raw.strip()):
                 return raw
             if raw not in seen:
                 counters[kind] = counters.get(kind, 0) + 1

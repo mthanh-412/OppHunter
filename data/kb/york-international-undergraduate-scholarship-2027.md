@@ -1,7 +1,7 @@
 # York International Undergraduate Scholarship 2027/28
 
 ## Key facts
-York International Undergraduate Scholarship 2027/28 is offered by the University of York to eligible international undergraduate entrants. Level: undergraduate. Funding: GBP 5,000 per year of study, automatically awarded to eligible applicants. Application deadline: 2027-07-01. Status: open. Official page: 
+York International Undergraduate Scholarship 2027/28 is offered by the University of York to eligible international undergraduate entrants. Level: undergraduate. Funding: GBP 5,000 per year of study, automatically awarded to eligible applicants. Application deadline: 2027-07-01. Official page: 
 https://www.york.ac.uk/study/undergraduate/fees-funding/international/scholarships/york-international-ug-scholarship/.
 
 ## Eligibility

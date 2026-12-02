@@ -1,7 +1,7 @@
 # Lester B. Pearson International Scholarship
 
 ## Key facts
-Lester B. Pearson International Scholarship is awarded by the University of Toronto to outstanding international students entering their first undergraduate degree. Level: undergraduate. Funding: tuition, books, incidental fees and residence support for four years. Application deadline: 2026-11-06. Status: closed. Official page: 
+Lester B. Pearson International Scholarship is awarded by the University of Toronto to outstanding international students entering their first undergraduate degree. Level: undergraduate. Funding: tuition, books, incidental fees and residence support for four years. Application deadline: 2026-11-06. Official page: 
 https://future.utoronto.ca/pearson-scholarships.
 
 ## Eligibility

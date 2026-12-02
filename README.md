@@ -34,17 +34,21 @@ Luồng của agent:
 flowchart TD
     Q["Câu hỏi"] --> G["input_guard<br/>che PII, quét mẫu EN/VI, LLM judge"]
     G -- "Bị chặn" --> R["refuse"]
-    G --> P["plan<br/>≤ 3 câu con, viết bằng tiếng Anh"]
-    P --> W1["worker 1<br/>BM25 + ghi chú có trích dẫn"]
-    P --> W2["worker N<br/>BM25 + ghi chú có trích dẫn"]
+    G --> P["plan<br/>phân loại intent, ≤ 3 câu con, bộ lọc"]
+    P -- "list / remind có bộ lọc" --> L["list_tool<br/>lọc Key facts theo hạn nộp, bậc học<br/>(chạy bằng mã)"]
+    P -- "lookup / compare / remind" --> W1["worker 1<br/>BM25 + ghi chú có trích dẫn"]
+    P -- "lookup / compare / remind" --> W2["worker N<br/>BM25 + ghi chú có trích dẫn"]
     W1 --> S["scope_check"]
     W2 --> S
     S -- "Ngoài phạm vi" --> R
     S --> WR["write (EN hoặc VI)"]
+    S -- "Hết ngân sách" --> FB["fallback<br/>trích nguyên văn có nguồn"]
     WR --> V["validate"]
+    L --> V
     V -- "Có lỗi" --> RP["repair (≤ 2 lần)"] --> V
-    V -- "Hợp lệ" --> F["finalize"]
-    V -- "Hết ngân sách / còn lỗi" --> FB["fallback<br/>trích nguyên văn có nguồn"] --> F
+    V -- "Hợp lệ" --> D["deadline_tool<br/>cảnh báo học bổng đã qua hạn, tạo file .ics<br/>(chạy bằng mã)"]
+    V -- "Hết ngân sách / còn lỗi" --> FB --> D
+    D --> F["finalize"]
 ```
 
 Mỗi câu hỏi có ngân sách 12 lần gọi mô hình và 90 giây. Máy chủ không lưu hội thoại: lịch sử chỉ nằm trong `localStorage` của trình duyệt, mỗi câu được xử lý độc lập.

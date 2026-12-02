@@ -1,7 +1,7 @@
 # Undergraduate Excellence Scholarship 2027
 
 ## Key facts
-Reading Undergraduate Excellence Scholarship 2027 is offered by the University of Reading to eligible international undergraduate entrants. Level: undergraduate. Eligible programmes: eligible undergraduate courses, including integrated master's courses, for 2027/28 entry. Funding: GBP 5,000 reduction in tuition fees for each eligible year of study. Application deadline: 2026-12-31. Status: open. Official page:
+Reading Undergraduate Excellence Scholarship 2027 is offered by the University of Reading to eligible international undergraduate entrants. Level: undergraduate. Eligible programmes: eligible undergraduate courses, including integrated master's courses, for 2027/28 entry. Funding: GBP 5,000 reduction in tuition fees for each eligible year of study. Application deadline: 2026-12-31. Official page:
 https://www.reading.ac.uk/ready-to-study/study/Fees-and-funding/scholarships/undergraduate-excellence-scholarship-2027.
 
 ## Eligibility

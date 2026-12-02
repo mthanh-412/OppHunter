@@ -1,7 +1,7 @@
 # Reach Oxford Scholarship 2027
 
 ## Key facts
-Reach Oxford Scholarship 2027 is offered by the University of Oxford to students from eligible low-income countries. Level: undergraduate. Funding: course fees, an annual living-cost grant and one return air fare per year, normally for three or four years. Application deadline: 2027-01-26. Status: open. Official page: 
+Reach Oxford Scholarship 2027 is offered by the University of Oxford to students from eligible low-income countries. Level: undergraduate. Funding: course fees, an annual living-cost grant and one return air fare per year, normally for three or four years. Application deadline: 2027-01-26. Official page: 
 https://www.ox.ac.uk/admissions/undergraduate/fees-and-funding/oxford-bursaries-and-scholarships/reach-oxford.
 
 ## Eligibility

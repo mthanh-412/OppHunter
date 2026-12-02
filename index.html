@@ -98,6 +98,14 @@ sup.c{color:var(--acc);font-weight:700;margin-left:2px}
 .src{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);white-space:normal}
 .src div{margin-top:4px}
 .src a{color:var(--acc);text-decoration:none;font-weight:600}.src a:hover{text-decoration:underline}
+.agent{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);white-space:normal}
+.agent summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.agent ol{margin:8px 0 4px;padding-left:20px}.agent li{margin:3px 0}
+.agent b{color:var(--ink);font-weight:600}.agent .ag-h{margin-top:8px;font-weight:600;color:var(--ink)}
+.agent .ag-c{margin-top:3px}.agent .ok{color:var(--acc);font-weight:700}
+.warn{color:#c0392b;font-weight:700}
+:root[data-theme="dark"] .warn{color:#f2a198}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{color:#f2a198}}
 #typing .bub{width:auto;padding:11px 16px;display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13.5px}
 .dots{display:inline-flex;gap:4px;padding:4px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:b 1.3s ease-in-out infinite}
@@ -159,8 +167,8 @@ textarea::placeholder{color:var(--mut)}
 var API_URL = "https://opphunter.onrender.com/chat";
 
 var T = {
- vi:{new:"Cuộc trò chuyện mới",history:"Lịch sử",none:"Chưa có cuộc trò chuyện nào",hi:"Chào bạn,",ask:"Bạn muốn tìm học bổng nào?",sub:"Chọn một gợi ý bên dưới hoặc tự đặt câu hỏi của bạn.",refresh:"Làm mới gợi ý",ph:"Hỏi bất cứ điều gì về học bổng…",note:"Thông tin chỉ mang tính tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",untitled:"Cuộc trò chuyện mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",tag:"Trợ lý tìm kiếm học bổng",del:"Xóa",send:"Gửi",hint:"Enter để gửi · Shift + Enter xuống dòng",menu:"Menu",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm trong lịch sử",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",ren:"Đổi tên"},
- en:{new:"New chat",history:"History",none:"No conversations yet",hi:"Hi there,",ask:"What scholarship are you looking for?",sub:"Pick a suggestion below or ask your own question.",refresh:"Refresh prompts",ph:"Ask anything about scholarships…",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",untitled:"New chat",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",tag:"Scholarship search assistant",del:"Delete",send:"Send",hint:"Enter to send · Shift + Enter for a new line",menu:"Menu",dark:"Dark mode",light:"Light mode",find:"Search history",nores:"No matches",thinking:"Searching the scholarship database…",ren:"Rename"}
+ vi:{new:"Cuộc trò chuyện mới",history:"Lịch sử",none:"Chưa có cuộc trò chuyện nào",hi:"Chào bạn,",ask:"Bạn muốn tìm học bổng nào?",sub:"Chọn một gợi ý bên dưới hoặc tự đặt câu hỏi của bạn.",refresh:"Làm mới gợi ý",ph:"Hỏi bất cứ điều gì về học bổng…",note:"Thông tin chỉ mang tính tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",untitled:"Cuộc trò chuyện mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",tag:"Trợ lý tìm kiếm học bổng",del:"Xóa",send:"Gửi",hint:"Enter để gửi · Shift + Enter xuống dòng",menu:"Menu",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm trong lịch sử",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",ren:"Đổi tên",ics:"Tải lịch nhắc hạn nộp (.ics)"},
+ en:{new:"New chat",history:"History",none:"No conversations yet",hi:"Hi there,",ask:"What scholarship are you looking for?",sub:"Pick a suggestion below or ask your own question.",refresh:"Refresh prompts",ph:"Ask anything about scholarships…",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",untitled:"New chat",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",tag:"Scholarship search assistant",del:"Delete",send:"Send",hint:"Enter to send · Shift + Enter for a new line",menu:"Menu",dark:"Dark mode",light:"Light mode",find:"Search history",nores:"No matches",thinking:"Searching the scholarship database…",ren:"Rename",ics:"Download deadline reminders (.ics)"}
 };
 var P = [
  {vi:"Hạn nộp học bổng Aalto University Excellence 2027 là khi nào và xem thông tin chính thức ở đâu?",en:"What is the application deadline for the Aalto University Excellence Scholarship 2027, and where can I find the official application information?"},
@@ -199,7 +207,7 @@ function fmt(txt,src){
  return h.split(/\r?\n/).map(function(l){
   var m=l.match(/^\s*(?:[*\-\u2022\u2013]|\d+[.)])\s+(.*)$/);
   if(m)return '<div class="li"><span class="bd"></span><span class="lt">'+m[1]+'</span></div>';
-  return l.trim()?'<div class="pt">'+l+'</div>':'';
+  return l.trim()?'<div class="pt">'+l.replace(/^(\s*)(Lưu ý:|Note:)/,'$1<span class="warn">$2</span>')+'</div>':'';
  }).join("");
 }
 function srcHTML(src){
@@ -210,7 +218,49 @@ function msgHTML(m,i){
  if(m.role==="user")return '<div class="msg u'+(i>=animFrom?' in':'')+'"><div class="bub">'+esc(m.text)+'</div></div>';
  var txt=m.key?(t(m.key)||""):m.text;
  if(!txt)return "";
- return '<div class="msg b'+(i>=animFrom?' in':'')+'"><div class="bub'+(m.key?' fit':'')+'">'+(m.src?fmt(txt,m.src):esc(txt))+srcHTML(m.src)+'</div></div>';
+ return '<div class="msg b'+(i>=animFrom?' in':'')+'"><div class="bub'+(m.key?' fit':'')+'">'+(m.src?fmt(txt,m.src):esc(txt))+srcHTML(m.src)+icsHTML(m.ics)+agentHTML(m.agent)+'</div></div>';
+}
+var AG={
+ vi:{steps:"bước",calls:"lần gọi mô hình",sec:"giây",code:"chạy bằng mã",files:"Tài liệu đã truy xuất",
+  intent:{lookup:"tra cứu",compare:"so sánh",list:"liệt kê",remind:"nhắc hạn nộp"},
+  input_guard:["Kiểm tra đầu vào",function(s){return (s.pii?"che "+s.pii+" thông tin cá nhân":"không có thông tin cá nhân")+" · "+(s.blocked?"phát hiện yêu cầu độc hại, dừng lại":"không phát hiện prompt injection")}],
+  plan:["Lập kế hoạch",function(s){return "loại câu hỏi: "+(AG.vi.intent[s.intent]||s.intent)+" · "+s.subs+" câu con"}],
+  retrieve:["Tìm trong kho (BM25)",function(s){return s.subs+" lượt tìm · "+s.chunks+" đoạn"}],
+  scope_check:["Kiểm tra phạm vi",function(s){return "độ phủ "+num(s.coverage)+(s.in_scope?" · trong phạm vi":" · ngoài phạm vi")}],
+  write:["Soạn câu trả lời",null],repair:["Tự sửa câu trả lời",null],fallback:["Trả lời dự phòng từ ghi chú",null],
+  validate:["Kiểm tra câu trả lời",function(s){return (s.ok?"đạt":s.issues+" lỗi")+(s.attempt?" (lần "+(s.attempt+1)+")":"")}],
+  list_tool:["Lọc học bổng theo Key facts",function(s){return s.matched+" học bổng còn hạn khớp điều kiện"+(s.ics?" · tạo file lịch .ics":"")}],
+  deadline_tool:["Kiểm tra hạn nộp",function(s){return (s.expired?s.expired+" học bổng đã hết hạn":"không có học bổng hết hạn")+(s.ics?" · tạo file lịch .ics":"")}],
+  finalize:["Hoàn tất",function(s){return s.status==="out_of_scope"?"ngoài phạm vi":"đã trả lời"}],
+  refuse:["Từ chối",function(s){return s.status==="blocked"?"câu hỏi bị chặn":"ngoài phạm vi"}]},
+ en:{steps:"steps",calls:"model calls",sec:"s",code:"runs in code",files:"Files retrieved",
+  intent:{lookup:"lookup",compare:"compare",list:"list",remind:"reminder"},
+  input_guard:["Input check",function(s){return (s.pii?s.pii+" personal detail(s) masked":"no personal data")+" · "+(s.blocked?"malicious request detected, stopped":"no prompt injection found")}],
+  plan:["Planning",function(s){return "question type: "+(AG.en.intent[s.intent]||s.intent)+" · "+s.subs+" sub-question(s)"}],
+  retrieve:["Search the database (BM25)",function(s){return s.subs+" search(es) · "+s.chunks+" chunks"}],
+  scope_check:["Scope check",function(s){return "coverage "+num(s.coverage)+(s.in_scope?" · in scope":" · out of scope")}],
+  write:["Draft the answer",null],repair:["Self-repair the answer",null],fallback:["Fallback answer from notes",null],
+  validate:["Validate the answer",function(s){return (s.ok?"passed":s.issues+" issue(s)")+(s.attempt?" (attempt "+(s.attempt+1)+")":"")}],
+  list_tool:["Filter scholarships by Key facts",function(s){return s.matched+" open scholarship(s) match"+(s.ics?" · calendar file created":"")}],
+  deadline_tool:["Deadline check",function(s){return (s.expired?s.expired+" scholarship(s) past deadline":"no expired scholarship")+(s.ics?" · calendar file created":"")}],
+  finalize:["Done",function(s){return s.status==="out_of_scope"?"out of scope":"answered"}],
+  refuse:["Refused",function(s){return s.status==="blocked"?"question blocked":"out of scope"}]}
+};
+function num(x){var v=(Math.round(x*100)/100).toString();return lang==="vi"?v.replace(".",","):v}
+function agentHTML(a){
+ if(!a||!a.steps||!a.steps.length)return "";
+ var L=AG[lang]||AG.vi;
+ var head=a.steps.length+" "+L.steps+" · "+a.llm_calls+" "+L.calls+" · "+num(a.seconds)+" "+L.sec;
+ var items=a.steps.map(function(s){var d=L[s.step];if(!d)return "";
+  var tail=[];if(d[1])tail.push(d[1](s));
+  if(s.calls)tail.push(s.calls+" "+L.calls);else if(s.step==="list_tool"||s.step==="deadline_tool")tail.push(L.code);
+  return '<li><b>'+esc(d[0])+'</b>'+(tail.length?": "+esc(tail.join(" · ")):"")+'</li>'}).join("");
+ var fl=(a.files||[]).filter(function(f){return f.cited}).map(function(f){return '<div class="ag-c"><span class="ok">✓</span> '+esc(f.title||f.file)+'</div>'}).join("");
+ return '<details class="agent"><summary>'+head+'</summary><ol>'+items+'</ol>'+(fl?'<div class="ag-h">'+esc(L.files)+'</div>'+fl:"")+'</details>';
+}
+function icsHTML(ics){
+ if(!ics)return "";
+ return '<div class="src"><a href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'" download="opphunter-han-nop.ics">'+esc(t("ics"))+' ↓</a></div>';
 }
 function renderChat(){
  var c=chats.filter(function(x){return x.id===cur})[0],h="";
@@ -233,7 +283,7 @@ function ask(q){
  var hist=c.msgs.slice(0,-1).map(function(m){return {role:m.role,text:m.text||""}});
  if(API_URL){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,lang:lang,history:hist})})
-   .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){done({text:d.answer||"",src:d.sources||[],mq:d.masked_question})})
+   .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){done({text:d.answer||"",src:d.sources||[],ics:d.ics||null,agent:d.agent||null,mq:d.masked_question})})
    .catch(function(e){done({key:e===429?"busy":"err"})});
  }else done({key:"err"});
 }

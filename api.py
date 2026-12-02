@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from guarded_rag.activity import agent_activity
 from guarded_rag.config import Settings
 from guarded_rag.graph import answer
 from guarded_rag.guards.pii import mask
@@ -106,4 +107,5 @@ def chat(r: Req, request: Request):
         seen.add(doc)
         sources.append({"id": doc, "title": doc.replace("-", " ").title(), "link": LINK.get(doc)})
     masked_q, _ = mask(msg)
-    return {"answer": res.answer, "status": res.status, "sources": sources, "masked_question": masked_q}
+    return {"answer": res.answer, "status": res.status, "sources": sources, "masked_question": masked_q,
+            "intent": res.intent, "ics": res.ics, "agent": agent_activity(res, kb)}

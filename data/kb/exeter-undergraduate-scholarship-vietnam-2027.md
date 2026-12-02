@@ -1,7 +1,7 @@
 # University of Exeter Undergraduate Scholarship for Vietnam 2027/28
 
 ## Key facts
-University of Exeter Undergraduate Scholarship for Vietnam 2027/28 is offered by the University of Exeter to eligible Vietnamese students. Level: undergraduate, new Year 1 entrants. Funding: GBP 3,000 recurring tuition-fee discount for each eligible year of study. Application deadline: 2027-06-30. Status: open. Official page: 
+University of Exeter Undergraduate Scholarship for Vietnam 2027/28 is offered by the University of Exeter to eligible Vietnamese students. Level: undergraduate, new Year 1 entrants. Funding: GBP 3,000 recurring tuition-fee discount for each eligible year of study. Application deadline: 2027-06-30. Official page: 
 https://www.exeter.ac.uk/study/funding/award/?id=5988.
 
 ## Eligibility

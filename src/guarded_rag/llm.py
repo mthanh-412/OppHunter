@@ -64,7 +64,7 @@ class OpenAICompatLLM:
 class ScriptedLLM:
     """Deterministic fake. Behaviour per task:
 
-    plan    -> split the question on ' and ' / '?' into sub-questions
+    plan    -> split the question on ' and ' / '?' into sub-questions; intent and filters from keywords
     notes   -> first sentence of each fenced chunk, cited
     write   -> one bullet per note (optionally sabotaged to exercise the repair loop)
     judge_injection -> never flags (heuristics decide in offline mode)
@@ -84,7 +84,14 @@ class ScriptedLLM:
             q = re.search(r"QUESTION:\s*(.+)", user, re.S).group(1)
             q = re.sub(r"</?untrusted[^>]*>", "", q).strip()
             parts = [p.strip(" ?.") for p in re.split(r"\?|\band\b", q) if len(p.strip(" ?.")) > 3]
-            return json.dumps({"sub_questions": parts[:3] or [q]})
+            low = q.lower()
+            intent = ("remind" if re.search(r"remind|calendar|nhắc|lịch", low) else
+                      "list" if re.search(r"\blist\b|which scholarships|liệt kê|những học bổng nào", low) else "lookup")
+            level = ("postgraduate" if re.search(r"master|postgraduate|thạc sĩ|sau đại học", low) else
+                     "undergraduate" if re.search(r"undergraduate|bachelor|đại học", low) else None)
+            before = re.search(r"(?:before|trước)\s+(\d{4}-\d{2}-\d{2})", low)
+            return json.dumps({"intent": intent, "sub_questions": parts[:3] or [q], "level": level,
+                               "deadline_before": before.group(1) if before else None, "deadline_after": None})
         if task == "notes":
             notes = []
             for cid, body in re.findall(r'<chunk id="([^"]+)"[^>]*>\s*(.*?)\s*</chunk>', user, re.S):

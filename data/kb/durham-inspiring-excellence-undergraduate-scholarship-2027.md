@@ -1,7 +1,7 @@
 # Inspiring Excellence Undergraduate Scholarship 2027
 
 ## Key facts
-Inspiring Excellence Undergraduate Scholarship 2027 is offered by Durham University to eligible international undergraduate entrants. Level: undergraduate. Funding: up to GBP 15,000 for a three-year programme or GBP 30,000 for a longer eligible programme, paid in annual instalments subject to the award terms. Application deadline: 2026-12-07. Status: open. Official page: 
+Inspiring Excellence Undergraduate Scholarship 2027 is offered by Durham University to eligible international undergraduate entrants. Level: undergraduate. Funding: up to GBP 15,000 for a three-year programme or GBP 30,000 for a longer eligible programme, paid in annual instalments subject to the award terms. Application deadline: 2026-12-07. Official page: 
 https://dur.ac.uk/study/scholarships/international/durham-inspiring-excellence-scholarships/undergraduate/.
 
 ## Eligibility

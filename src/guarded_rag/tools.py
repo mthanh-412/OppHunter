@@ -1,0 +1,119 @@
+"""Công cụ chạy bằng mã (không gọi model): đọc dòng Key facts, kiểm tra hạn nộp, lọc học bổng, tạo file lịch .ics.
+
+Mọi dữ liệu lấy từ đoạn "Key facts" đã có trong kho, nên kết quả tất định và trích dẫn được.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+
+VN_TZ = timezone(timedelta(hours=7))   # Việt Nam không đổi giờ theo mùa nên dùng độ lệch cố định UTC+7
+
+from .kb import KnowledgeBase
+
+INTENTS = ("lookup", "compare", "list", "remind")
+LEVELS = ("undergraduate", "postgraduate")
+_POSTGRAD = re.compile(r"master|postgraduate|phd|doctoral", re.I)
+_UNDERGRAD = re.compile(r"undergraduate|bachelor", re.I)
+
+
+@dataclass(frozen=True)
+class Facts:
+    doc: str
+    name: str
+    chunk_id: str          # id đoạn Key facts, dùng để trích dẫn [c:...]
+    level: str             # nguyên văn dòng "Level: ..."
+    deadline: date | None  # None nếu "not specified"
+    url: str | None
+
+
+def today() -> date:
+    """Ngày hiện tại theo giờ Việt Nam; đặt GRAG_TODAY=YYYY-MM-DD để cố định khi chạy test/eval."""
+    fixed = os.environ.get("GRAG_TODAY")
+    if fixed:
+        return date.fromisoformat(fixed)
+    return datetime.now(VN_TZ).date()
+
+
+def parse_date(value) -> date | None:
+    try:
+        return date.fromisoformat(str(value).strip()[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def load_facts(kb: KnowledgeBase) -> dict[str, Facts]:
+    out: dict[str, Facts] = {}
+    for c in kb.chunks:
+        if not c.title.endswith("> Key facts"):
+            continue
+        level = re.search(r"Level:\s*([^\n]+?)\.\s", c.text + " ")
+        deadline = re.search(r"Application deadline:\s*(\d{4}-\d{2}-\d{2})", c.text)
+        url = re.search(r"https?://\S+?(?=[.,;]?(?:\s|$))", c.text)
+        out[c.doc] = Facts(doc=c.doc, name=c.title.split(" > ")[0], chunk_id=c.id,
+                           level=level.group(1).strip() if level else "not specified",
+                           deadline=parse_date(deadline.group(1)) if deadline else None,
+                           url=url.group(0) if url else None)
+    return out
+
+
+def matches_level(f: Facts, level: str | None) -> bool:
+    if level == "undergraduate":
+        return bool(_UNDERGRAD.search(f.level))
+    if level == "postgraduate":
+        return bool(_POSTGRAD.search(f.level))
+    return True
+
+
+# ── công cụ 1: kiểm tra hạn nộp ───────────────────────────────────────────────
+def expired(facts: dict[str, Facts], docs, on: date) -> list[Facts]:
+    return [facts[d] for d in dict.fromkeys(docs) if d in facts and facts[d].deadline and facts[d].deadline < on]
+
+
+# ── công cụ 2: lọc và liệt kê ────────────────────────────────────────────────
+def filter_scholarships(facts: dict[str, Facts], on: date, level: str | None = None,
+                        before: date | None = None, after: date | None = None) -> list[Facts]:
+    """Học bổng còn hạn (hạn nộp >= hôm nay), lọc theo bậc học và khoảng hạn nộp, sắp theo hạn nộp."""
+    rows = [f for f in facts.values()
+            if f.deadline and f.deadline >= on and matches_level(f, level)
+            and (before is None or f.deadline <= before) and (after is None or f.deadline >= after)]
+    return sorted(rows, key=lambda f: (f.deadline, f.name))
+
+
+def format_list(rows: list[Facts], vi: bool) -> str:
+    """Mỗi dòng một học bổng, kèm trích dẫn đoạn Key facts để validator kiểm tra được ngày."""
+    if vi:
+        return "\n".join(f"- {f.name}: hạn nộp {f.deadline.isoformat()}; bậc học: {f.level} [c:{f.chunk_id}]" for f in rows)
+    return "\n".join(f"- {f.name}: deadline {f.deadline.isoformat()}; level: {f.level} [c:{f.chunk_id}]" for f in rows)
+
+
+# ── công cụ 3: tạo file lịch nhắc hạn nộp ────────────────────────────────────
+def _esc(text: str) -> str:
+    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def make_ics(rows: list[Facts], on: date, remind_days: tuple[int, ...] = (7, 1)) -> str | None:
+    """File iCalendar: một sự kiện cả ngày cho mỗi hạn nộp còn hiệu lực, nhắc trước 7 ngày và 1 ngày."""
+    rows = [f for f in rows if f.deadline and f.deadline >= on]
+    if not rows:
+        return None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OppHunter//Scholarship deadlines//VI", "CALSCALE:GREGORIAN"]
+    for f in rows:
+        d = f.deadline
+        lines += ["BEGIN:VEVENT", f"UID:{f.doc}-{d.isoformat()}@opphunter", f"DTSTAMP:{stamp}",
+                  f"DTSTART;VALUE=DATE:{d.strftime('%Y%m%d')}",
+                  f"DTEND;VALUE=DATE:{(d + timedelta(days=1)).strftime('%Y%m%d')}",
+                  f"SUMMARY:{_esc('Hạn nộp: ' + f.name)}",
+                  f"DESCRIPTION:{_esc('Kiểm tra lại trên trang chính thức trước khi nộp.')}"]
+        if f.url:
+            lines.append(f"URL:{f.url}")
+        for n in remind_days:
+            lines += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_esc(f'Còn {n} ngày: ' + f.name)}",
+                      f"TRIGGER:-P{n}D", "END:VALARM"]
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(lines) + "\r\n"

@@ -1,7 +1,7 @@
 # APU Tuition Reduction Scholarship for International Students
 
 ## Key facts
-APU Tuition Reduction Scholarship for International Students is offered by Ritsumeikan Asia Pacific University in Japan. Level: undergraduate. Funding: tuition reduction of 30%, 50%, 65%, 80% or 100% for the standard period of study. Application deadline: not specified. Status: not specified. Official page: 
+APU Tuition Reduction Scholarship for International Students is offered by Ritsumeikan Asia Pacific University in Japan. Level: undergraduate. Funding: tuition reduction of 30%, 50%, 65%, 80% or 100% for the standard period of study. Application deadline: not specified. Official page: 
 https://admissions.apu.ac.jp/costs_scholarships/before_enrollment/?lang=en.
 
 ## Eligibility

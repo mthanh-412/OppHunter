@@ -1,7 +1,7 @@
 # Exeter Excellence Undergraduate Scholarship 2027/28
 
 ## Key facts
-Exeter Excellence Undergraduate Scholarship 2027/28 is offered by the University of Exeter to high-achieving international students. Level: undergraduate. Funding: GBP 15,000 per eligible year as a reduction in international tuition fees. Application deadline: not specified. Status: not specified. Official page: 
+Exeter Excellence Undergraduate Scholarship 2027/28 is offered by the University of Exeter to high-achieving international students. Level: undergraduate. Funding: GBP 15,000 per eligible year as a reduction in international tuition fees. Application deadline: not specified. Official page: 
 https://www.exeter.ac.uk/study/funding/exeterexcellence/.
 
 ## Eligibility

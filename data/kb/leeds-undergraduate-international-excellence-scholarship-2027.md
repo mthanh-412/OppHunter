@@ -1,7 +1,7 @@
 # Undergraduate International Excellence Scholarship 2027
 
 ## Key facts
-Undergraduate International Excellence Scholarship 2027 is offered by the University of Leeds to international undergraduate entrants. Level: undergraduate, new Year 1 entrants. Funding: tuition-fee discounts of GBP 3,000, GBP 6,000 or GBP 16,000 in the first year. Application deadline: 2027-04-11. Status: open. Official page: 
+Undergraduate International Excellence Scholarship 2027 is offered by the University of Leeds to international undergraduate entrants. Level: undergraduate, new Year 1 entrants. Funding: tuition-fee discounts of GBP 3,000, GBP 6,000 or GBP 16,000 in the first year. Application deadline: 2027-04-11. Official page: 
 https://www.leeds.ac.uk/scholarship/15/undergraduate-international-excellence-scholarships.
 
 ## Eligibility
