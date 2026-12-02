@@ -40,6 +40,8 @@ DAILY_CAP = int(os.getenv("DAILY_CAP", "300"))             # tổng số câu h�
 MAX_LEN = 500                                              # độ dài tối đa của câu hỏi
 
 LINK: dict[str, str] = {}
+from guarded_rag.tools import display_names
+NAME = display_names(kb)   # tên học bổng kèm trường, giống danh sách và file .ics
 for c in kb.chunks:
     doc = c.id.split("#")[0]
     m = re.search(r"Official page:\s*(https?://\S+?)\.?(?:\s|$)", c.text)
@@ -128,7 +130,7 @@ def chat(r: Req, request: Request):
         if doc in seen:
             continue
         seen.add(doc)
-        sources.append({"id": doc, "title": doc.replace("-", " ").title(), "link": LINK.get(doc)})
+        sources.append({"id": doc, "title": NAME.get(doc, doc.replace("-", " ").title()), "link": LINK.get(doc)})
     masked_q, _ = mask(msg)
     return {"answer": res.answer, "status": res.status, "sources": sources, "masked_question": masked_q,
             "intent": res.intent, "ics": res.ics, "agent": agent_activity(res, kb)}
