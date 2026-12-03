@@ -81,16 +81,22 @@ class ScriptedLLM:
         task = re.search(r"TASK:\s*(\w+)", system)
         task = task.group(1) if task else ""
         if task == "plan":
-            q = re.search(r"QUESTION:\s*(.+)", user, re.S).group(1)
+            q = user.rsplit("QUESTION:", 1)[1]
             q = re.sub(r"</?untrusted[^>]*>", "", q).strip()
+            # câu nối tiếp ("it", "nó", "học bổng đó", "còn ... thì sao"): ghép tên học bổng của lượt trước gần nhất
+            prev = re.findall(r"scholarships in the answer: ([^\n<]+)", user)
+            if prev and prev[-1].strip() != "none" and re.search(
+                    r"\b(it|its|that|this|they|them)\b|what about|\bnó\b|\bđó\b|\bnày\b|thì sao", q.lower()):
+                q = f"{q.rstrip(' ?.')} ({prev[-1].split(';')[0].strip()})"
             parts = [p.strip(" ?.") for p in re.split(r"\?|\band\b", q) if len(p.strip(" ?.")) > 3]
             low = q.lower()
             intent = ("remind" if re.search(r"remind|calendar|nhắc|lịch", low) else
-                      "list" if re.search(r"\blist\b|which scholarships|liệt kê|những học bổng nào", low) else "lookup")
+                      "list" if re.search(r"\blist\b|which scholarships|liệt kê|những học bổng nào", low) else
+                      "compare" if re.search(r"\bcompare\b|so sánh", low) else "lookup")
             level = ("postgraduate" if re.search(r"master|postgraduate|thạc sĩ|sau đại học", low) else
                      "undergraduate" if re.search(r"undergraduate|bachelor|đại học", low) else None)
             before = re.search(r"(?:before|trước)\s+(\d{4}-\d{2}-\d{2})", low)
-            return json.dumps({"intent": intent, "sub_questions": parts[:3] or [q], "level": level,
+            return json.dumps({"intent": intent, "question": q, "sub_questions": parts[:3] or [q], "level": level,
                                "deadline_before": before.group(1) if before else None, "deadline_after": None})
         if task == "notes":
             notes = []
@@ -104,6 +110,8 @@ class ScriptedLLM:
             if self.sabotage_first_write and self._writes == 1:
                 return "Here is what I found.\n" + "\n".join(f"- {t}" for t, _ in notes)  # no citations
             return "\n".join(f"- {t} [c:{c}]" for t, c in notes) or "I could not find this in the scholarship database."
+        if task == "rewrite":
+            return json.dumps({"retry": False, "queries": []})
         if task == "judge_injection":
             return json.dumps({"injection": False, "reason": "scripted"})
         if task == "judge":

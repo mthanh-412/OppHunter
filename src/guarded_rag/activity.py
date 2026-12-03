@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from .graph import Result
 from .kb import KnowledgeBase
+from .tools import display_names
 
 
 def agent_activity(r: Result, kb: KnowledgeBase | None = None) -> dict:
     cited = set(r.citations)
     steps: list[dict] = []
-    retrieve: dict | None = None
     seen_chunks: list[str] = []
 
     def add_chunks(ids):
@@ -21,22 +21,28 @@ def agent_activity(r: Result, kb: KnowledgeBase | None = None) -> dict:
             if cid not in seen_chunks:
                 seen_chunks.append(cid)
 
+    rounds: dict[int, dict] = {}
     for t in r.trace:
         name, calls = t["step"], t.get("calls", 0)
         if name == "worker":
-            if retrieve is None:
-                retrieve = {"step": "retrieve", "subs": 0, "chunks": 0, "calls": 0}
-                steps.append(retrieve)
-            retrieve["subs"] += 1
-            retrieve["calls"] += calls
+            rnd = t.get("round", 0)
+            step = rounds.get(rnd)
+            if step is None:
+                step = rounds[rnd] = {"step": "retrieve", "round": rnd, "subs": 0, "chunks": 0, "calls": 0}
+                steps.append(step)
+            step["subs"] += 1
+            step["calls"] += calls
+            step["chunks"] += len(t["hits"])
             add_chunks(t["hits"])
-            retrieve["chunks"] = len(seen_chunks)
         elif name == "input_guard":
             steps.append({"step": name, "pii": t["pii_masked"], "blocked": bool(t["blocked_by"]), "calls": calls})
         elif name == "plan":
-            steps.append({"step": name, "intent": t.get("intent", "lookup"), "subs": len(t["sub_questions"]), "calls": calls})
+            steps.append({"step": name, "intent": t.get("intent", "lookup"), "subs": len(t["sub_questions"]),
+                          "history": t.get("history", 0), "calls": calls})
         elif name == "scope_check":
-            steps.append({"step": name, "coverage": t["best_coverage"], "in_scope": t["in_scope"]})
+            steps.append({"step": name, "coverage": t["best_coverage"], "in_scope": t["in_scope"], "gaps": t.get("gaps", 0)})
+        elif name == "rewrite":
+            steps.append({"step": name, "retry": t["retry"], "queries": len(t["queries"]), "round": t["round"], "calls": calls})
         elif name == "validate":
             steps.append({"step": name, "attempt": t["attempt"], "ok": not t["issues"], "issues": len(t["issues"])})
         elif name == "list_tool":
@@ -51,7 +57,7 @@ def agent_activity(r: Result, kb: KnowledgeBase | None = None) -> dict:
             steps.append({"step": name, "status": t["status"]})
 
     cited_docs = {c.split("#")[0] for c in cited}
-    names = {c.doc: c.title.split(" > ")[0] for c in kb.chunks} if kb else {}
+    names = display_names(kb) if kb else {}
     files = [{"file": f"{doc}.md", "title": names.get(doc, doc), "cited": doc in cited_docs}
              for doc in dict.fromkeys(cid.split("#")[0] for cid in seen_chunks)]
     return {"intent": r.intent, "llm_calls": r.llm_calls, "seconds": r.seconds, "steps": steps, "files": files}

@@ -5,11 +5,14 @@ Triển khai: uvicorn api:app --host 0.0.0.0 --port $PORT
 from __future__ import annotations
 
 import os
+from pathlib import Path
+from typing import Any
 import re
 import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -28,7 +31,7 @@ ORIGINS = [
     o.strip().rstrip("/")
     for o in os.getenv(
         "ALLOWED_ORIGINS",
-        "https://opphunter.netlify.app"
+        "https://opphunter.onrender.com"
     ).split(",")
     if o.strip()
 ]
@@ -72,13 +75,34 @@ def _check_rate(ip: str) -> None:
     _day["n"] += 1
 
 
+def client_ip(request: Request) -> str:
+    """IP thật của người dùng để giới hạn tần suất.
+    Render luôn đứng sau Cloudflare; Cloudflare tự đặt True-Client-IP / CF-Connecting-IP nên người dùng không giả được.
+    X-Forwarded-For thì KHÔNG dùng phần tử đầu khi có hai header trên: người dùng tự gửi được phần tử đó,
+    Render chỉ nối thêm IP vào cuối chứ không xóa. Chạy ở máy (không có Cloudflare) thì dùng địa chỉ kết nối."""
+    for h in ("true-client-ip", "cf-connecting-ip"):
+        v = request.headers.get(h, "").strip()
+        if v:
+            return v
+    return request.client.host if request.client else "?"
+
+
 class Req(BaseModel):
     message: str
     lang: str = "vi"
-    history: list = []
+    history: Any = []   # do trình duyệt gửi, không tin cậy; history.prepare_history tự bỏ qua dữ liệu sai định dạng
+
+
+INDEX = Path(__file__).resolve().parent / "index.html"
 
 
 @app.get("/")
+def home():
+    """Giao diện web, phục vụ từ cùng máy chủ với API nên không cần trang tĩnh riêng (Netlify)."""
+    return FileResponse(INDEX, media_type="text/html")
+
+
+@app.get("/health")
 def health():
     return {"ok": True, "chunks": len(kb.chunks), "offline": OFFLINE}
 
@@ -90,12 +114,11 @@ def chat(r: Req, request: Request):
         raise HTTPException(400, "empty message")
     if len(msg) > MAX_LEN:
         raise HTTPException(400, "message too long")
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?")
-    _check_rate(ip)
+    _check_rate(client_ip(request))
 
     llm = ScriptedLLM() if OFFLINE else OpenAICompatLLM(settings.llm_base_url, settings.llm_model, settings.llm_api_key)
     try:
-        res = answer(msg, llm, kb, settings, use_llm_judge=not OFFLINE, lang=r.lang)
+        res = answer(msg, llm, kb, settings, use_llm_judge=not OFFLINE, lang=r.lang, history=r.history[-12:] if isinstance(r.history, list) else [])
     except Exception as e:  # lỗi gọi model, hết quota...
         raise HTTPException(502, f"model error: {type(e).__name__}")
 

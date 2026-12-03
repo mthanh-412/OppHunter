@@ -20,4 +20,6 @@ class Settings:
     max_repairs: int = 2           # writer self-repair attempts before extractive fallback
     llm_call_budget: int = 12      # hard cap on LLM calls per question
     deadline_s: float = 90.0       # wall-clock budget per question
+    max_rewrites: int = 2          # số vòng tự viết lại truy vấn và tìm lại khi thiếu bằng chứng
+    max_history_turns: int = 3     # số lượt hỏi trước được dùng để hiểu câu hỏi nối tiếp
     scope_min_coverage: float = 0.25  # cheap lexical gate; the writer makes the final in/out-of-scope call

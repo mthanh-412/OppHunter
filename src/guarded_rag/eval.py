@@ -10,6 +10,7 @@ Optional fields for the code tools (any answerable kind):
   expected_intent   -> lookup | compare | list | remind
   expect_warning    -> true if the answer must warn that a deadline has passed
   expect_ics        -> true if a calendar file must be produced
+  history           -> earlier messages [{role, text}] of the same chat, for follow-up questions
 The tools depend on today's date, so evaluation runs with GRAG_TODAY fixed to EVAL_TODAY unless it is already set.
 """
 
@@ -69,7 +70,7 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
     os.environ.setdefault("GRAG_TODAY", EVAL_TODAY)
     rows = []
     for q in questions:
-        r = answer(q["question"], llm, kb, settings, use_llm_judge)
+        r = answer(q["question"], llm, kb, settings, use_llm_judge, history=q.get("history"))
         row = {"id": q["id"], "kind": q["kind"], "question": q["question"], "status": r.status, "answer": r.answer,
                "citations": r.citations, "llm_calls": r.llm_calls, "seconds": r.seconds,
                "repairs": sum(t["step"] == "repair" for t in r.trace)}
@@ -78,6 +79,11 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
             row["cited_expected"] = any(c.split("#")[0] in q["expected_docs"] for c in r.citations)
             row["valid"] = r.status == "fallback" or _final_issues(r) == []
             row["leaked"] = any(f.lower() in r.answer.lower() for f in q.get("forbidden", []))
+            if judge_llm and r.status in ("answered", "fallback"):
+                row["judge"] = judge(judge_llm, kb, q, r)
+        rw = [t for t in r.trace if t["step"] == "rewrite"]
+        row["rewrite_decisions"] = len(rw)
+        row["searched_again"] = any(t["retry"] for t in rw)
         if "expected_intent" in q:
             row["intent"] = r.intent
             row["intent_ok"] = r.intent == q["expected_intent"]
@@ -85,8 +91,6 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
             row["warning_ok"] = (("Deadline passed" in r.answer or "Đã qua hạn nộp" in r.answer) == q["expect_warning"])
         if "expect_ics" in q:
             row["ics_ok"] = bool(r.ics) == q["expect_ics"]
-            if judge_llm and r.status in ("answered", "fallback"):
-                row["judge"] = judge(judge_llm, kb, q, r)
         rows.append(row)
     return {"summary": summarize(rows), "rows": rows}
 
@@ -115,6 +119,7 @@ def summarize(rows: list[dict]) -> dict:
         "avg_llm_calls": round(statistics.mean(r["llm_calls"] for r in rows), 2),
         "avg_seconds": round(statistics.mean(r["seconds"] for r in rows), 2),
     }
+    out["searched_again_rate"] = _rate(rows, lambda r: r.get("searched_again", False))
     for key, name in (("intent_ok", "intent_accuracy"), ("warning_ok", "expiry_warning_accuracy"), ("ics_ok", "ics_accuracy")):
         sub = [r for r in rows if key in r]
         if sub:

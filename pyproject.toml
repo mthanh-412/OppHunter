@@ -13,7 +13,8 @@ keywords = ["rag", "agentic-rag", "langgraph", "llm", "guardrails", "prompt-inje
 dependencies = ["langgraph>=0.3", "openai>=1.40", "langfuse"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]          # máy chủ API + trang web (api.py), dùng khi triển khai trên Render
+dev = ["pytest>=8.0", "httpx>=0.27"]                # httpx cho TestClient của FastAPI trong tests/test_api.py
 
 [project.scripts]
 grag = "guarded_rag.cli:main"

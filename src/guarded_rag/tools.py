@@ -45,15 +45,53 @@ def parse_date(value) -> date | None:
         return None
 
 
+# "… is offered by / awarded by / listed by / provided by <đơn vị> to …" hoặc "… is an award from <đơn vị> for …"
+_PROVIDER = re.compile(r"\b(?:offered|awarded|listed|provided) by (?:the )?(.+?)(?= to | for | in |\.)"
+                       r"|\ban award from (?:the )?(.+?)(?= for | to | in |\.)", re.I)
+# từ chung, không giúp nhận ra đơn vị nào
+_STOP = {"university", "of", "the", "and", "in", "for", "international", "development", "cooperation",
+         "fund", "joint", "stock", "commercial", "bank", "program", "programme", "mentoring", "college", "school"}
+
+
+def display_name(title: str, key_facts: str) -> str:
+    """Tên hiển thị của học bổng: tiêu đề file, ghép thêm tên trường/đơn vị nếu tiêu đề chưa có.
+
+    Nhiều tiêu đề không có tên trường (3 học bổng cùng tên "International Undergraduate Scholarship"),
+    nên cảnh báo hết hạn, danh sách, file .ics, lịch sử hội thoại và danh mục cho bước rewrite đều dùng tên này.
+    """
+    first = key_facts.split("\n", 1)[0]
+    m = _PROVIDER.search(first)
+    if not m:
+        return title
+    provider = (m.group(1) or m.group(2)).strip()
+    for t in re.findall(r"[A-Za-z]+", provider):
+        if t.lower() in _STOP:
+            continue
+        # từ dài: chỉ cần nằm trong tiêu đề (VPBank ⊂ VPBanker, Taiwan ⊂ TaiwanICDF); từ ngắn: phải là một từ riêng (KLE)
+        if (len(t) >= 5 and t.lower() in title.lower()) or re.search(rf"\b{re.escape(t)}\b", title, re.I):
+            return title
+    return f"{title} ({provider})"
+
+
+def display_names(kb: KnowledgeBase) -> dict[str, str]:
+    """Tên hiển thị cho mọi tài liệu trong kho (tài liệu không có mục Key facts giữ nguyên tiêu đề)."""
+    names = {c.doc: c.title.split(" > ")[0] for c in kb.chunks}
+    for c in kb.chunks:
+        if c.title.endswith("> Key facts"):
+            names[c.doc] = display_name(names[c.doc], c.text)
+    return names
+
+
 def load_facts(kb: KnowledgeBase) -> dict[str, Facts]:
     out: dict[str, Facts] = {}
+    names = display_names(kb)
     for c in kb.chunks:
         if not c.title.endswith("> Key facts"):
             continue
         level = re.search(r"Level:\s*([^\n]+?)\.\s", c.text + " ")
         deadline = re.search(r"Application deadline:\s*(\d{4}-\d{2}-\d{2})", c.text)
         url = re.search(r"https?://\S+?(?=[.,;]?(?:\s|$))", c.text)
-        out[c.doc] = Facts(doc=c.doc, name=c.title.split(" > ")[0], chunk_id=c.id,
+        out[c.doc] = Facts(doc=c.doc, name=names[c.doc], chunk_id=c.id,
                            level=level.group(1).strip() if level else "not specified",
                            deadline=parse_date(deadline.group(1)) if deadline else None,
                            url=url.group(0) if url else None)

@@ -1,0 +1,29 @@
+"""Test máy chủ API chạy offline: trang web, /health và status no_match."""
+
+import importlib
+
+import pytest
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+
+@pytest.fixture()
+def api(monkeypatch):
+    monkeypatch.setenv("GRAG_OFFLINE", "1")
+    monkeypatch.setenv("GRAG_TODAY", "2026-12-01")
+    import api as module
+    return importlib.reload(module)   # đọc lại biến môi trường, bộ đếm bắt đầu từ 0
+
+
+def test_home_serves_the_web_page_and_health_reports_the_kb(api):
+    c = TestClient(api.app)
+    r = c.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert c.get("/health").json()["chunks"] == 61
+
+
+def test_list_with_no_match_reports_no_match(api):
+    c = TestClient(api.app)
+    r = c.post("/chat", json={"message": "Which scholarships for master's students close before 2026-12-05?", "lang": "en"}).json()
+    assert r["status"] == "no_match" and r["intent"] == "list"

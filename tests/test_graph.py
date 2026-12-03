@@ -70,3 +70,23 @@ def test_offline_eval_runs_end_to_end():
     res = run_eval(ScriptedLLM(), KB, S, use_llm_judge=False, questions=load_questions()[:6])
     assert res["summary"]["questions"] == 6
     assert res["summary"]["retrieval_hit_rate"] == 1.0
+
+def test_out_of_scope_answer_is_always_the_fixed_refusal():
+    from guarded_rag.config import Settings
+    from guarded_rag.graph import REFUSALS, answer
+    from guarded_rag.kb import load_kb
+    from guarded_rag.llm import ScriptedLLM
+
+    class SneakyWriter(ScriptedLLM):
+        def complete(self, system, user):
+            if system.startswith("TASK: write"):
+                self.calls += 1
+                return "I could not find this in the scholarship database. Try https://fake.example.com"
+            return super().complete(system, user)
+
+    r = answer("What is the deadline for the Bristol Think Big scholarship?", SneakyWriter(), load_kb(Settings().kb_dir),
+               use_llm_judge=False)
+    assert "fake.example.com" not in r.answer
+    assert r.status in ("out_of_scope", "fallback")
+    if r.status == "out_of_scope":
+        assert r.answer == REFUSALS["out_of_scope"]

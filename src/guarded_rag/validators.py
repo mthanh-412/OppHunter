@@ -23,6 +23,12 @@ def _numbers(s: str) -> set[str]:
     return {re.sub(r"[.,]", "", t) for t in NUMBER.findall(s)}
 
 
+def _refusal_only(text: str) -> bool:
+    """True when the draft is just a short "not found" sentence: no link, e-mail, date or number, at most 2 lines."""
+    lines = [l for l in text.splitlines() if l.strip()]
+    return len(text) <= 300 and len(lines) <= 2 and not CONTACT.search(text) and not re.search(r"\d", text)
+
+
 def citations(answer: str) -> list[str]:
     return list(dict.fromkeys(CITE.findall(answer)))
 
@@ -44,7 +50,10 @@ def validate(answer: str, evidence: dict[str, str]) -> list[str]:
         issues.append(f"citations not in retrieved evidence: {', '.join(unknown)}")
 
     if REFUSAL.search(text) and not cited:
-        return issues   # an honest "not covered" answer needs no citations
+        if _refusal_only(text):
+            return issues   # an honest "not covered" answer needs no citations
+        # a refusal mixed with uncited details (dates, numbers, links, extra lines) must still pass every check below
+        issues.append("refusal mixed with uncited details: reply with the refusal sentence only, or cite every fact")
 
     for line in text.splitlines():
         body = CITE.sub("", line).strip(" -*•\t")

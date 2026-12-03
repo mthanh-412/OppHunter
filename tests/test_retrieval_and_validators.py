@@ -62,3 +62,12 @@ def test_validator_flags_wrong_date_and_number():
     assert validate("- Deadline is 2027-01-31 and IELTS 6.5 [c:x#1]", ev) == []
     assert any("date" in i for i in validate("- Deadline is 2027-01-30 [c:x#1]", ev))
     assert any("number" in i for i in validate("- IELTS 7.0 required [c:x#1]", ev))
+
+def test_refusal_mixed_with_uncited_details_is_not_a_free_pass():
+    ev = {"x#1": "Application deadline: 2027-01-31."}
+    draft = ("Tôi không tìm thấy hạn nộp chính thức.\n"
+             "- Tuy nhiên hạn nộp có thể là 2027-05-01, giảm GBP 9,999, xem https://fake.example.com")
+    issues = validate(draft, ev)
+    assert any("refusal mixed" in i for i in issues)
+    assert any("2027-05-01" in i for i in issues) and any("fake.example.com" in i for i in issues)
+    assert validate("Tôi không tìm thấy thông tin này trong cơ sở dữ liệu học bổng.", ev) == []

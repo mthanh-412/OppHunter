@@ -83,3 +83,24 @@ def test_remind_intent_returns_a_calendar(kb):
                use_llm_judge=False, lang="vi")
     assert r.intent == "remind" and r.ics and "20261207" in r.ics
     assert "Đã tạo file lịch" in r.answer
+
+
+def test_display_names_add_the_university_when_the_title_lacks_it(kb):
+    names = tools.display_names(kb)
+    # 3 học bổng có tiêu đề gần như trùng nhau phải ra 3 tên phân biệt được
+    same = [names[d] for d in ("sheffield-international-undergraduate-scholarship-2027",
+                               "st-andrews-international-undergraduate-scholarship-2027",
+                               "stirling-international-undergraduate-scholarship")]
+    assert len(set(same)) == 3 and all(u in n for u, n in zip(("Sheffield", "St Andrews", "Stirling"), same))
+    assert names["swansea-international-excellence-scholarship-2027"].endswith("(Swansea University)")
+    # tiêu đề đã có tên trường / đơn vị thì giữ nguyên
+    for doc in ("aalto-university-excellence-scholarship-2027", "reach-oxford-scholarship-2027",
+                "future-vpbanker-scholarship-2026", "kle-companion-scholarship-2026",
+                "taiwanicdf-international-higher-education-scholarship-2027"):
+        assert "(" not in names[doc]
+
+
+def test_expired_note_names_the_university(kb):
+    r = answer("When is the application deadline for the Swansea International Excellence Scholarship?",
+               ScriptedLLM(), kb, use_llm_judge=False)
+    assert "Deadline passed for International Excellence Scholarship (January/March 2027 entry) (Swansea University)" in r.answer
