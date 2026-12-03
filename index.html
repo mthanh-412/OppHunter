@@ -80,7 +80,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 @container (max-width:620px){.grid{grid-template-columns:1fr}}
 .q{display:flex;align-items:flex-start;justify-content:flex-start;background:var(--warm);border:1px solid var(--warmline);border-radius:12px;padding:16px 18px;text-align:left;font-size:14px;line-height:1.55;min-height:96px;color:var(--ink);text-wrap:pretty}
 .q:hover{border-color:var(--warmhov)}
-.q span{flex:1;min-width:0;text-align:justify;text-align-last:left;text-justify:inter-word}
+.q span{flex:1;min-width:0;text-align:left}
 .refresh{margin:16px 0;font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
 .refresh:hover{color:var(--acc)}
 .msg{display:flex;margin:20px 0}
@@ -118,6 +118,7 @@ textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:i
 textarea::placeholder{color:var(--mut)}
 .row{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:8px}
 .hint{font-size:12.5px;color:var(--mut);margin-right:auto}
+.cnt{font-size:12.5px;color:var(--mut);margin-left:auto}
 .send{background:var(--navy);color:var(--on);width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
 .send:disabled{opacity:.45;cursor:default}
 .note{max-width:780px;margin:10px auto 0;text-align:center;font-size:12px;color:var(--mut)}
@@ -156,8 +157,8 @@ textarea::placeholder{color:var(--mut)}
  <div id="scroll"><div class="wrap" id="chat"></div></div>
  <div class="comp">
   <div class="box">
-   <textarea id="inp" rows="2"></textarea>
-   <div class="row"><span class="hint" data-t="hint"></span><button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 3l17 9-17 9 4.5-9z" fill="currentColor"/></svg></button></div>
+   <textarea id="inp" rows="2" maxlength="500"></textarea>
+   <div class="row"><span class="hint" data-t="hint"></span><span class="cnt" id="cnt" aria-live="polite"></span><button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 3l17 9-17 9 4.5-9z" fill="currentColor"/></svg></button></div>
   </div>
   <div class="note" data-t="note"></div>
  </div>
@@ -169,8 +170,8 @@ textarea::placeholder{color:var(--mut)}
 var API_URL = "/chat";
 
 var T = {
- vi:{new:"Cuộc trò chuyện mới",history:"Lịch sử",none:"Chưa có cuộc trò chuyện nào",hi:"Chào bạn,",ask:"Bạn muốn tìm học bổng nào?",sub:"Chọn một gợi ý bên dưới hoặc tự đặt câu hỏi của bạn.",refresh:"Làm mới gợi ý",ph:"Hỏi bất cứ điều gì về học bổng…",note:"Thông tin chỉ mang tính tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",untitled:"Cuộc trò chuyện mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",tag:"Trợ lý tìm kiếm học bổng",del:"Xóa",send:"Gửi",hint:"Enter để gửi · Shift + Enter xuống dòng",menu:"Menu",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm trong lịch sử",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",ren:"Đổi tên",ics:"Tải lịch nhắc hạn nộp (.ics)"},
- en:{new:"New chat",history:"History",none:"No conversations yet",hi:"Hi there,",ask:"What scholarship are you looking for?",sub:"Pick a suggestion below or ask your own question.",refresh:"Refresh prompts",ph:"Ask anything about scholarships…",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",untitled:"New chat",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",tag:"Scholarship search assistant",del:"Delete",send:"Send",hint:"Enter to send · Shift + Enter for a new line",menu:"Menu",dark:"Dark mode",light:"Light mode",find:"Search history",nores:"No matches",thinking:"Searching the scholarship database…",ren:"Rename",ics:"Download deadline reminders (.ics)"}
+ vi:{new:"Cuộc trò chuyện mới",history:"Lịch sử",none:"Chưa có cuộc trò chuyện nào",hi:"Chào bạn,",ask:"Bạn muốn tìm học bổng nào?",sub:"Chọn một gợi ý bên dưới hoặc tự đặt câu hỏi của bạn.",refresh:"Làm mới gợi ý",ph:"Hỏi bất cứ điều gì về học bổng…",note:"Thông tin chỉ mang tính tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",long:"Câu hỏi dài quá 500 ký tự. Bạn rút gọn lại giúp mình nhé.",untitled:"Cuộc trò chuyện mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",tag:"Trợ lý tìm kiếm học bổng",del:"Xóa",send:"Gửi",hint:"Enter để gửi · Shift + Enter xuống dòng",menu:"Menu",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm trong lịch sử",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",ren:"Đổi tên",ics:"Tải lịch nhắc hạn nộp (.ics)"},
+ en:{new:"New chat",history:"History",none:"No conversations yet",hi:"Hi there,",ask:"What scholarship are you looking for?",sub:"Pick a suggestion below or ask your own question.",refresh:"Refresh prompts",ph:"Ask anything about scholarships…",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",long:"Your question is longer than 500 characters. Please shorten it.",untitled:"New chat",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",tag:"Scholarship search assistant",del:"Delete",send:"Send",hint:"Enter to send · Shift + Enter for a new line",menu:"Menu",dark:"Dark mode",light:"Light mode",find:"Search history",nores:"No matches",thinking:"Searching the scholarship database…",ren:"Rename",ics:"Download deadline reminders (.ics)"}
 };
 var P = [
  {vi:"Hạn nộp học bổng Aalto University Excellence 2027 là khi nào và xem thông tin chính thức ở đâu?",en:"What is the application deadline for the Aalto University Excellence Scholarship 2027, and where can I find the official application information?"},
@@ -288,10 +289,10 @@ function ask(q){
  if(API_URL){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,lang:lang,history:hist})})
    .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){done({text:d.answer||"",src:d.sources||[],ics:d.ics||null,agent:d.agent||null,mq:d.masked_question})})
-   .catch(function(e){done({key:e===429?"busy":"err"})});
+   .catch(function(e){done({key:e===429?"busy":(e===400||e===413)?"long":"err"});if(!$("inp").value){$("inp").value=q;grow()}});
  }else done({key:"err"});
 }
-function grow(){var i=$("inp");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,140)+"px"}
+function grow(){var i=$("inp");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,140)+"px";var n=i.value.length;$("cnt").textContent=n>400?n+"/500":""}
 function closeSide(){$("side").classList.remove("open");$("mask").classList.remove("open")}
 function startRename(id){
  var row=document.querySelector('.h[data-id="'+id+'"]'),c=chats.filter(function(x){return x.id===id})[0];if(!row||!c)return;
