@@ -2,6 +2,7 @@
 
 import importlib
 import json
+import re
 
 import pytest
 
@@ -42,8 +43,11 @@ def test_stream_phat_tung_buoc_roi_ket_qua_giong_chat(api):
     assert all(set(d) == {"steps", "llm_calls", "seconds"} for k, d in ev if k == "step")
     final = ev[-1][1]
     plain = TestClient(api.app).post("/chat", json=Q).json()
-    for key in ("answer", "status", "sources", "intent", "ics", "masked_question"):
+    for key in ("answer", "status", "sources", "intent", "masked_question"):
         assert final[key] == plain[key]
+    # DTSTAMP là giờ tạo file (theo giây) nên hai lần gọi có thể lệch nhau; so phần còn lại của file .ics
+    no_stamp = lambda ics: re.sub(r"DTSTAMP:\S+", "", ics or "")
+    assert final["ics"] and no_stamp(final["ics"]) == no_stamp(plain["ics"])
     assert [s["step"] for s in final["agent"]["steps"]] == [s["step"] for s in plain["agent"]["steps"]]
 
 
