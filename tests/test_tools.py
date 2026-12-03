@@ -26,7 +26,7 @@ def fixed_today(monkeypatch):
 
 def test_key_facts_are_parsed(kb):
     facts = tools.load_facts(kb)
-    assert len(facts) == 20                                    # tài liệu giả mạo không có Key facts
+    assert len(facts) == 28                                    # tài liệu giả mạo không có Key facts
     aalto = facts["aalto-university-excellence-scholarship-2027"]
     assert aalto.deadline == date(2027, 1, 22) and aalto.chunk_id.endswith("#1")
     assert facts["stirling-international-undergraduate-scholarship"].deadline is None

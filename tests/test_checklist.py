@@ -33,7 +33,7 @@ def test_moi_hoc_bong_deu_co_checklist_trich_tu_kho(kb, lists):
 def test_danh_muc_chua_day_du_duoc_danh_dau(lists):
     assert lists["future-vpbanker-scholarship-2026"]["incomplete"]
     assert not lists["reach-oxford-scholarship-2027"]["incomplete"]
-    assert sum(c["incomplete"] for c in lists.values()) == 10
+    assert sum(c["incomplete"] for c in lists.values()) == 14
 
 
 def test_cau_trich_bia_bi_bao_loi(kb, tmp_path):
@@ -74,7 +74,7 @@ def test_api_danh_muc_va_lich_theo_doi(monkeypatch):
     api = importlib.reload(api)
     c = TestClient(api.app)
     j = c.get("/scholarships").json()
-    assert j["today"] == "2026-12-03" and len(j["scholarships"]) == 20
+    assert j["today"] == "2026-12-03" and len(j["scholarships"]) == 28
     assert "quote" not in json.dumps(j)                                   # giao diện không cần câu trích, gửi gọn
     ics = c.get("/calendar.ics", params={"docs": "reach-oxford-scholarship-2027,khong-co-that,<script>"}).text
     assert ics.count("BEGIN:VEVENT") == 2 and "<script>" not in ics and "khong-co-that" not in ics

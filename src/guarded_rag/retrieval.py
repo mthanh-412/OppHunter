@@ -26,6 +26,7 @@ class Hit:
     chunk: Chunk
     score: float
     coverage: float   # IDF-weighted share of the query's terms present in the chunk (0..1)
+    matched: int = 0  # số từ khác nhau của truy vấn có trong đoạn
 
 
 class BM25:
@@ -53,6 +54,6 @@ class BM25:
             )
             if s > 0:
                 cov = sum(self.idf.get(t, unseen) for t in qset if t in tf) / q_weight if q_weight else 0.0
-                hits.append(Hit(c, s, cov))
+                hits.append(Hit(c, s, cov, sum(1 for t in qset if t in tf)))
         hits.sort(key=lambda h: h.score, reverse=True)
         return hits[:k]

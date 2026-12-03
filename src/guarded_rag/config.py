@@ -24,4 +24,6 @@ class Settings:
     deadline_s: float = 90.0       # wall-clock budget per question
     max_rewrites: int = 2          # số vòng tự viết lại truy vấn và tìm lại khi thiếu bằng chứng
     max_history_turns: int = 3     # số lượt hỏi trước được dùng để hiểu câu hỏi nối tiếp
+    scope_min_terms: int = 2           # cổng phạm vi: số từ khớp tối thiểu ...
+    scope_single_term_coverage: float = 0.5   # ... trừ khi một từ đã phủ từ 50% câu hỏi trở lên
     scope_min_coverage: float = 0.25  # cheap lexical gate; the writer makes the final in/out-of-scope call

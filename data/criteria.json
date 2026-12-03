@@ -1,67 +1,349 @@
 {
-  "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam.",
-  "scholarships": [
-    {"doc": "aalto-university-excellence-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Level: bachelor's and master's", "postgraduate": "Level: bachelor's and master's"},
-     "nationality": {"status": "ok", "quote": "non-EU/EEA/Swiss applicants"}},
-    {"doc": "apu-tuition-reduction-scholarship-international-students",
-     "tracks": {"undergraduate_entry": "applying for admission before enrolment"}},
-    {"doc": "bristol-think-big-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Level: undergraduate and postgraduate taught", "postgraduate": "Level: undergraduate and postgraduate taught"}},
-    {"doc": "durham-inspiring-excellence-undergraduate-scholarship-2027",
-     "tracks": {"undergraduate_entry": "eligible undergraduate course starting in September 2027"}},
-    {"doc": "exeter-excellence-undergraduate-scholarship-2027",
-     "tracks": {"undergraduate_entry": "holding an offer for an eligible undergraduate programme"}},
-    {"doc": "exeter-undergraduate-scholarship-vietnam-2027",
-     "tracks": {"undergraduate_entry": "Applicants must enter directly into Year 1"},
-     "nationality": {"status": "ok", "quote": "for Vietnamese citizens"},
-     "funding": {"rule": "self_funded", "quote": "are self-funded"},
-     "fields": {"allowed": ["economics", "finance", "accounting", "business"], "others": "check",
-                "quote": "Eligible subject areas include Economics, Finance and Accounting, Management and related fields"}},
-    {"doc": "future-vpbanker-scholarship-2026",
-     "tracks": {"enrolled_vn": "targets Year 3 or final-year students"},
-     "years": [3, 4, 5],
-     "fields": {"allowed": ["economics", "finance", "banking", "insurance", "business", "law", "marketing", "it", "data"], "others": "check",
-                "quote": "Economics, Finance, Banking, Insurance, Business Administration, Law, Marketing, Information Technology, Data Science or related fields"},
-     "min_gpa": {"value": 8.0, "scale": 10, "quote": "Minimum GPA: 8.0/10"}},
-    {"doc": "kle-companion-scholarship-2026",
-     "tracks": {"enrolled_vn": "students in Year 1 or Year 2"},
-     "years": [1, 2],
-     "nationality": {"status": "ok", "quote": "open to Vietnamese university students"},
-     "fields": {"allowed": ["accounting", "finance"], "others": "check", "quote": "interested in Accounting, Auditing or Finance"}},
-    {"doc": "leeds-undergraduate-international-excellence-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Applicants must be self-funded or partially funded and enter Year 1"},
-     "funding": {"rule": "not_fully_sponsored", "quote": "Applicants must be self-funded or partially funded"}},
-    {"doc": "lester-b-pearson-international-scholarship",
-     "tracks": {"undergraduate_entry": "in their final year of secondary school"},
-     "already_studying": {"status": "fail", "quote": "Students already attending a post-secondary institution are ineligible"}},
-    {"doc": "manchester-global-futures-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Level: undergraduate and master's", "postgraduate": "Level: undergraduate and master's"},
-     "nationality": {"status": "ok", "quote": "includes applicants from Vietnam"}},
-    {"doc": "reach-oxford-scholarship-2027",
-     "tracks": {"undergraduate_entry": "offer for an Oxford undergraduate course"},
-     "nationality": {"status": "ok", "quote": "eligible countries, including Vietnam"},
-     "excluded_fields": {"fields": ["medicine"], "quote": "Medicine is excluded"}},
-    {"doc": "reading-global-sustainability-leaders-scholarship-2027",
-     "tracks": {"undergraduate_entry": "international undergraduate applicants"}},
-    {"doc": "reading-undergraduate-excellence-scholarship-2027",
-     "tracks": {"undergraduate_entry": "holding an offer for an eligible undergraduate course"}},
-    {"doc": "sheffield-international-undergraduate-scholarship-2027",
-     "tracks": {"undergraduate_entry": "seeking undergraduate entry"}},
-    {"doc": "st-andrews-international-undergraduate-scholarship-2027",
-     "tracks": {"undergraduate_entry": "starting an undergraduate degree in 2027"}},
-    {"doc": "stirling-international-undergraduate-scholarship",
-     "tracks": {"undergraduate_entry": "eligible full-time undergraduate course"}},
-    {"doc": "swansea-international-excellence-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Undergraduate and postgraduate taught applicants may be eligible",
-                "postgraduate": "Undergraduate and postgraduate taught applicants may be eligible"},
-     "funding": {"rule": "self_funded", "quote": "international, self-funded applicant"}},
-    {"doc": "taiwanicdf-international-higher-education-scholarship-2027",
-     "tracks": {"undergraduate_entry": "Level: bachelor's, master's or PhD", "postgraduate": "Level: bachelor's, master's or PhD"},
-     "nationality": {"status": "check", "quote": "citizens of eligible TaiwanICDF partner countries"}},
-    {"doc": "york-international-undergraduate-scholarship-2027",
-     "tracks": {"undergraduate_entry": "full-time, campus-based undergraduate course"},
-     "nationality": {"status": "ok", "quote": "includes applicants from Vietnam"},
-     "funding": {"rule": "not_fully_sponsored", "quote": "Fully sponsored students are not eligible"}}
-  ]
+ "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam.",
+ "scholarships": [
+  {
+   "doc": "aalto-university-excellence-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Level: bachelor's and master's",
+    "postgraduate": "Level: bachelor's and master's"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "non-EU/EEA/Swiss applicants"
+   }
+  },
+  {
+   "doc": "apu-tuition-reduction-scholarship-international-students",
+   "tracks": {
+    "undergraduate_entry": "applying for admission before enrolment"
+   }
+  },
+  {
+   "doc": "bristol-think-big-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Level: undergraduate and postgraduate taught",
+    "postgraduate": "Level: undergraduate and postgraduate taught"
+   }
+  },
+  {
+   "doc": "durham-inspiring-excellence-undergraduate-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "eligible undergraduate course starting in September 2027"
+   }
+  },
+  {
+   "doc": "exeter-excellence-undergraduate-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "holding an offer for an eligible undergraduate programme"
+   }
+  },
+  {
+   "doc": "exeter-undergraduate-scholarship-vietnam-2027",
+   "tracks": {
+    "undergraduate_entry": "Applicants must enter directly into Year 1"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "for Vietnamese citizens"
+   },
+   "funding": {
+    "rule": "self_funded",
+    "quote": "are self-funded"
+   },
+   "fields": {
+    "allowed": [
+     "economics",
+     "finance",
+     "accounting",
+     "business"
+    ],
+    "others": "check",
+    "quote": "Eligible subject areas include Economics, Finance and Accounting, Management and related fields"
+   }
+  },
+  {
+   "doc": "future-vpbanker-scholarship-2026",
+   "tracks": {
+    "enrolled_vn": "targets Year 3 or final-year students"
+   },
+   "years": [
+    3,
+    4,
+    5
+   ],
+   "fields": {
+    "allowed": [
+     "economics",
+     "finance",
+     "banking",
+     "insurance",
+     "business",
+     "law",
+     "marketing",
+     "it",
+     "data"
+    ],
+    "others": "check",
+    "quote": "Economics, Finance, Banking, Insurance, Business Administration, Law, Marketing, Information Technology, Data Science or related fields"
+   },
+   "min_gpa": {
+    "value": 8.0,
+    "scale": 10,
+    "quote": "Minimum GPA: 8.0/10"
+   }
+  },
+  {
+   "doc": "kle-companion-scholarship-2026",
+   "tracks": {
+    "enrolled_vn": "students in Year 1 or Year 2"
+   },
+   "years": [
+    1,
+    2
+   ],
+   "nationality": {
+    "status": "ok",
+    "quote": "open to Vietnamese university students"
+   },
+   "fields": {
+    "allowed": [
+     "accounting",
+     "finance"
+    ],
+    "others": "check",
+    "quote": "interested in Accounting, Auditing or Finance"
+   }
+  },
+  {
+   "doc": "leeds-undergraduate-international-excellence-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Applicants must be self-funded or partially funded and enter Year 1"
+   },
+   "funding": {
+    "rule": "not_fully_sponsored",
+    "quote": "Applicants must be self-funded or partially funded"
+   }
+  },
+  {
+   "doc": "lester-b-pearson-international-scholarship",
+   "tracks": {
+    "undergraduate_entry": "in their final year of secondary school"
+   },
+   "already_studying": {
+    "status": "fail",
+    "quote": "Students already attending a post-secondary institution are ineligible"
+   }
+  },
+  {
+   "doc": "manchester-global-futures-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Level: undergraduate and master's",
+    "postgraduate": "Level: undergraduate and master's"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "includes applicants from Vietnam"
+   }
+  },
+  {
+   "doc": "reach-oxford-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "offer for an Oxford undergraduate course"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "eligible countries, including Vietnam"
+   },
+   "excluded_fields": {
+    "fields": [
+     "medicine"
+    ],
+    "quote": "Medicine is excluded"
+   }
+  },
+  {
+   "doc": "reading-global-sustainability-leaders-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "international undergraduate applicants"
+   }
+  },
+  {
+   "doc": "reading-undergraduate-excellence-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "holding an offer for an eligible undergraduate course"
+   }
+  },
+  {
+   "doc": "sheffield-international-undergraduate-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "seeking undergraduate entry"
+   }
+  },
+  {
+   "doc": "st-andrews-international-undergraduate-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "starting an undergraduate degree in 2027"
+   }
+  },
+  {
+   "doc": "stirling-international-undergraduate-scholarship",
+   "tracks": {
+    "undergraduate_entry": "eligible full-time undergraduate course"
+   }
+  },
+  {
+   "doc": "swansea-international-excellence-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Undergraduate and postgraduate taught applicants may be eligible",
+    "postgraduate": "Undergraduate and postgraduate taught applicants may be eligible"
+   },
+   "funding": {
+    "rule": "self_funded",
+    "quote": "international, self-funded applicant"
+   }
+  },
+  {
+   "doc": "taiwanicdf-international-higher-education-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "Level: bachelor's, master's or PhD",
+    "postgraduate": "Level: bachelor's, master's or PhD"
+   },
+   "nationality": {
+    "status": "check",
+    "quote": "citizens of eligible TaiwanICDF partner countries"
+   }
+  },
+  {
+   "doc": "york-international-undergraduate-scholarship-2027",
+   "tracks": {
+    "undergraduate_entry": "full-time, campus-based undergraduate course"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "includes applicants from Vietnam"
+   },
+   "funding": {
+    "rule": "not_fully_sponsored",
+    "quote": "Fully sponsored students are not eligible"
+   }
+  },
+  {
+   "doc": "si-scholarship-global-professionals-2027",
+   "tracks": {
+    "postgraduate": "Level: master's"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "which include Vietnam"
+   }
+  },
+  {
+   "doc": "nl-scholarship-netherlands-2027",
+   "tracks": {
+    "undergraduate_entry": "full-time bachelor's or master's programme",
+    "postgraduate": "full-time bachelor's or master's programme"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "Vietnam is outside the EEA"
+   }
+  },
+  {
+   "doc": "australia-awards-scholarships-vietnam-2027",
+   "tracks": {
+    "postgraduate": "take a master's degree in Australia commencing in 2027"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "for citizens of Vietnam with a formal undergraduate degree"
+   }
+  },
+  {
+   "doc": "fulbright-masters-scholarship-vietnam-2027",
+   "tracks": {
+    "postgraduate": "hold a bachelor's degree and have at least two years of work experience after graduation"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "only for Vietnamese citizens"
+   },
+   "excluded_fields": {
+    "fields": [
+     "medicine"
+    ],
+    "quote": "Medicine and pharmacy, dentistry and nursing are excluded"
+   }
+  },
+  {
+   "doc": "chevening-scholarships-2027",
+   "tracks": {
+    "postgraduate": "one-year master's degree at a UK university"
+   },
+   "nationality": {
+    "status": "ok",
+    "quote": "Chevening-eligible countries including Vietnam"
+   }
+  },
+  {
+   "doc": "mb-chasing-scholarship-2026",
+   "tracks": {
+    "enrolled_vn": "from Year 2 to Year 4 and above"
+   },
+   "years": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "fields": {
+    "allowed": [
+     "finance",
+     "banking",
+     "economics",
+     "marketing"
+    ],
+    "others": "check",
+    "quote": "Finance and Banking, Economics, Marketing or related fields"
+   }
+  },
+  {
+   "doc": "panasonic-scholarship-vietnam-2026",
+   "tracks": {
+    "enrolled_vn": "full-time university students in Vietnam"
+   },
+   "years": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "nationality": {
+    "status": "ok",
+    "quote": "for Vietnamese citizens studying full-time at a university in Vietnam"
+   },
+   "min_gpa": {
+    "value": 7.0,
+    "scale": 10,
+    "quote": "7.0/10"
+   }
+  },
+  {
+   "doc": "db-dream-leader-scholarship-2026",
+   "tracks": {
+    "enrolled_vn": "Year 2 or Year 3"
+   },
+   "years": [
+    2,
+    3
+   ],
+   "min_gpa": {
+    "value": 7.5,
+    "scale": 10,
+    "quote": "7.5/10"
+   }
+  }
+ ]
 }

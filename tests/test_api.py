@@ -20,7 +20,7 @@ def test_home_serves_the_web_page_and_health_reports_the_kb(api):
     c = TestClient(api.app)
     r = c.get("/")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-    assert c.get("/health").json()["chunks"] == 61
+    assert c.get("/health").json()["chunks"] == 85
 
 
 def test_list_with_no_match_reports_no_match(api):

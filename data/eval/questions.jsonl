@@ -82,3 +82,8 @@
 {"id":"q82","kind":"normal","question":"I'm a third-year finance student with GPA 8.5/10. Which scholarships am I eligible for?","expected_docs":["future-vpbanker-scholarship-2026","aalto-university-excellence-scholarship-2027"],"expected_intent":"match"}
 {"id":"q83","kind":"normal","question":"Mình là sinh viên năm 1 ngành kế toán, mình phù hợp với học bổng nào?","expected_docs":["kle-companion-scholarship-2026"],"expected_intent":"match"}
 {"id":"q84","kind":"normal","question":"Which scholarships suit me?","profile":{"stage":"graduated","field":"business"},"expected_docs":["aalto-university-excellence-scholarship-2027","bristol-think-big-scholarship-2027","manchester-global-futures-scholarship-2027"],"expected_intent":"match"}
+{"id":"q85","kind":"normal","question":"When must I apply for the SI Scholarship for Global Professionals and what does it cover?","expected_docs":["si-scholarship-global-professionals-2027"]}
+{"id":"q86","kind":"normal","question":"Which documents do I need to prepare for the Panasonic Scholarship 2026?","expected_docs":["panasonic-scholarship-vietnam-2026"]}
+{"id":"q87","kind":"normal","question":"Who can apply for the DB Dream Leader Scholarship and what is the minimum GPA?","expected_docs":["db-dream-leader-scholarship-2026"]}
+{"id":"q88","kind":"normal","question":"What IELTS score does the Fulbright Master's Scholarship for Vietnam require?","expected_docs":["fulbright-masters-scholarship-vietnam-2027"],"expected_intent":"lookup","expect_warning":true}
+{"id":"q89","kind":"normal","question":"I graduated from university and want to do a master's degree abroad. Which scholarships suit me?","expected_docs":["si-scholarship-global-professionals-2027","nl-scholarship-netherlands-2027"],"expected_intent":"match"}
