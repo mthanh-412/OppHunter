@@ -32,6 +32,7 @@ from .config import Settings
 from .guards.fence import fence, fence_chunk
 from .guards.injection import llm_judge, scan_text
 from .guards.injection_vi import scan_vi
+from .guards.normalize import clean
 from .guards.pii import PiiMap, mask
 from .history import format_history, prepare_history
 from .kb import KnowledgeBase
@@ -179,7 +180,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
 
     # ── nodes ────────────────────────────────────────────────────────────────
     def input_guard(state: State) -> State:
-        masked, pii = mask(state["question"])
+        masked, pii = mask(clean(state["question"]))   # bỏ ký tự vô hình để PII không lọt qua bộ che
         hits = list(scan_text(masked)) + scan_vi(masked)
         judged = not hits and use_llm_judge
         if judged:

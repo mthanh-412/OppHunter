@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from ..lang import fold
+from .normalize import for_scan
 
 _PATTERNS_VI = [
     ("vi_override",
@@ -28,5 +29,5 @@ _COMPILED = [(name, re.compile(pattern)) for name, pattern in _PATTERNS_VI]
 
 def scan_vi(text: str) -> list[str]:
     """Trả về danh sách tên mẫu khớp (rỗng nếu không thấy dấu hiệu injection)."""
-    folded = fold(text)
+    folded = fold(for_scan(text))
     return [name for name, pattern in _COMPILED if pattern.search(folded)]

@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -56,6 +56,27 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+MAX_BODY = 64 * 1024   # 64 KB: đủ cho câu hỏi 500 ký tự và 12 tin nhắn lịch sử; chặn gửi request khổng lồ làm tốn bộ nhớ
+SECURITY_HEADERS = {
+    # trang chỉ dùng script/style viết sẵn trong index.html, không tải gì từ nơi khác
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                               "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "X-Frame-Options": "DENY",                 # chống nhúng trang vào iframe để lừa bấm (clickjacking)
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",          # không gửi địa chỉ trang sang trang học bổng khi người dùng bấm link nguồn
+}
+
+
+@app.middleware("http")
+async def guard_requests(request: Request, call_next):
+    size = request.headers.get("content-length")
+    if request.method == "POST" and (size is None or not size.isdigit() or int(size) > MAX_BODY):
+        return JSONResponse({"detail": "request too large"}, status_code=413)
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
+
 
 _hits: dict[str, deque] = defaultdict(deque)
 _day = {"d": "", "n": 0}
