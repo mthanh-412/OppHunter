@@ -98,7 +98,7 @@ INDEX = Path(__file__).resolve().parent / "index.html"
 
 @app.get("/")
 def home():
-    """Giao diện web, phục vụ từ cùng máy chủ với API nên không cần trang tĩnh riêng (Netlify)."""
+    """Giao diện web, phục vụ từ cùng máy chủ với API nên không cần trang tĩnh riêng."""
     return FileResponse(INDEX, media_type="text/html")
 
 
