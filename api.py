@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -40,6 +40,7 @@ DAILY_CAP = int(os.getenv("DAILY_CAP", "300"))             # tổng số câu h�
 MAX_LEN = 500                                              # độ dài tối đa của câu hỏi
 
 LINK: dict[str, str] = {}
+from guarded_rag import feed, matching, tools
 from guarded_rag.tools import display_names
 NAME = display_names(kb)   # tên học bổng kèm trường, giống danh sách và file .ics
 for c in kb.chunks:
@@ -129,6 +130,21 @@ def home():
 @app.get("/health")
 def health():
     return {"ok": True, "chunks": len(kb.chunks), "offline": OFFLINE}
+
+
+FACTS = tools.load_facts(kb)
+CRITERIA = matching.load_criteria(kb, settings.criteria_path)
+
+
+@app.get("/calendar.ics")
+def calendar(stage: str | None = None, year: str | None = None, field: str | None = None, funding: str | None = None,
+             level: str | None = None, lang: str = "vi"):
+    """Lịch đăng ký tự cập nhật. Chỉ nhận thông tin thô; GPA cố ý không có ở đây vì ứng dụng lịch lưu lại đường dẫn."""
+    profile = matching.parse_profile({"stage": stage, "year": year, "field": field, "funding": funding})
+    ics = feed.calendar_feed(FACTS, CRITERIA, tools.today(), profile, level if level in tools.LEVELS else None, vi=lang != "en")
+    return Response(ics, media_type="text/calendar; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=3600",
+                             "Content-Disposition": 'inline; filename="opphunter-han-nop.ics"'})
 
 
 @app.post("/chat")
