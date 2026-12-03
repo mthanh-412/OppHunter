@@ -124,11 +124,12 @@ FONT_NAME = re.compile(r"[a-z0-9-]{1,80}\.woff2")
 
 
 def _page() -> str:
-    """index.html; nếu chưa có file SVN Gilroy trong static/fonts thì bỏ đường dẫn tới nó (font vẫn dùng được
-    khi máy người xem đã cài sẵn, qua local()), để trình duyệt không gọi file không tồn tại."""
+    """index.html; nếu thiếu file SVN Gilroy trong static/fonts thì bỏ khai báo và preload của font đó
+    (trang dùng Be Vietnam Pro), để trình duyệt không gọi file không tồn tại."""
     html = INDEX.read_text(encoding="utf-8")
     if not any(FONTS.glob("svn-gilroy-*.woff2")):
-        html = re.sub(r',url\(/fonts/svn-gilroy-[a-z]+\.woff2\) format\("woff2"\)', "", html)
+        html = re.sub(r'@font-face\{font-family:"SVN Gilroy";[^}]*\}\n?', "", html)
+        html = re.sub(r'<link rel="preload" href="/fonts/svn-gilroy-[^>]*>\n?', "", html)
     return html
 
 

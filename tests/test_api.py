@@ -66,6 +66,15 @@ def test_font_tu_host_va_chan_duong_dan_la(api):
         assert c.get(bad).status_code == 404
 
 
-def test_trang_khong_goi_file_svn_gilroy_khi_chua_co(api):
+def test_font_svn_gilroy_tai_tu_may_chu(api):
     html = TestClient(api.app).get("/").text
-    assert "SVN-Gilroy" in html and "/fonts/svn-gilroy-" not in html
+    for name in ("regular", "semibold", "bold", "extrabold"):
+        assert f"/fonts/svn-gilroy-{name}.woff2" in html
+        assert TestClient(api.app).get(f"/fonts/svn-gilroy-{name}.woff2").status_code == 200
+    assert "local(" not in html   # không dùng bản cài trên máy người xem, để mọi thiết bị hiển thị giống nhau
+
+
+def test_thieu_file_gilroy_thi_trang_khong_goi_toi(api, tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "FONTS", tmp_path)
+    html = api._page()
+    assert "/fonts/svn-gilroy-" not in html and '"SVN Gilroy"' in html   # vẫn còn trong danh sách font, chỉ bỏ file
