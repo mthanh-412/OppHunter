@@ -169,6 +169,8 @@ sup.c{color:var(--stamp);font-weight:700;margin-left:2px}
 .trk{margin-left:8px;font-size:12px;font-weight:700;color:var(--cover);border:1px solid var(--gold);border-radius:3px;padding:0 7px}
 .trk.on{background:var(--gold);color:#1B1A12}
 :root[data-theme="dark"] .trk{color:var(--gold)}:root[data-theme="dark"] .trk.on{color:#1B1A12}
+/* cùng các màu trên khi máy để chế độ tối sẵn (chưa bấm nút đổi giao diện) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mbrand{color:var(--gold)}:root:not([data-theme="light"]) .q:hover{color:var(--gold)}:root:not([data-theme="light"]) .src a{color:var(--gold)}:root:not([data-theme="light"]) .trk{color:var(--gold)}:root:not([data-theme="light"]) .trk.on{color:#1B1A12}}
 .agent{margin-top:12px;font-size:13px;color:var(--mut);white-space:normal}
 .agent summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .agent ol{margin:8px 0 4px;padding-left:20px}.agent li{margin:3px 0}.agent b{color:var(--ink);font-weight:600}
