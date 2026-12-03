@@ -262,7 +262,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         seen = {h.chunk.id for h in hits}
         if not task.get("vi"):
             hits += [h for h in bm25.search(task["question"], k=2) if h.chunk.id not in seen]
-        evidence = [{"sub": sub, "id": h.chunk.id, "score": round(h.score, 3), "coverage": round(h.coverage, 2)} for h in hits]
+        evidence = [{"sub": sub, "id": h.chunk.id, "score": round(h.score, 3), "coverage": h.coverage, "matched": h.matched} for h in hits]   # giữ số chính xác: làm tròn chỉ khi ghi trace
         notes: list[dict] = []
         calls = 0
         if hits and llm.calls - task["c0"] < s.llm_call_budget and time.monotonic() - task["t0"] < s.deadline_s:
@@ -287,12 +287,17 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
                 "trace": ev("worker", sub=sub, hits=[e["id"] for e in evidence], calls=calls, round=rnd, gap=gap)}
 
     def scope_check(state: State) -> State:
-        best = max((e["coverage"] for e in state.get("evidence", [])), default=0.0)
-        in_scope = best >= s.scope_min_coverage
+        ev_ = state.get("evidence", [])
+        best = max((e["coverage"] for e in ev_), default=0.0)
+        # một từ chung chung trùng với kho ("Australia", "home", "best") chưa đủ để coi là câu hỏi về học bổng:
+        # cần ít nhất scope_min_terms từ khớp, hoặc một từ nhưng phủ phần lớn câu hỏi (ví dụ câu ngắn "Aalto?")
+        in_scope = any(e["coverage"] >= s.scope_min_coverage
+                       and (e.get("matched", s.scope_min_terms) >= s.scope_min_terms or e["coverage"] >= s.scope_single_term_coverage)
+                       for e in ev_)
         rnd = state.get("rounds", 0)
         gaps = [g["sub"] for g in state.get("gaps", []) if g["round"] == rnd]
         return {"status": "" if in_scope else "out_of_scope",
-                "trace": ev("scope_check", best_coverage=best, in_scope=in_scope, gaps=len(gaps), round=rnd)}
+                "trace": ev("scope_check", best_coverage=round(best, 2), in_scope=in_scope, gaps=len(gaps), round=rnd)}
 
     def wants_retry(state: State) -> bool:
         rnd = state.get("rounds", 0)

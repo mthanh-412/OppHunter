@@ -1,3 +1,4 @@
+import pytest
 from guarded_rag.config import Settings
 from guarded_rag.eval import load_questions, run_eval
 from guarded_rag.graph import answer
@@ -90,3 +91,17 @@ def test_out_of_scope_answer_is_always_the_fixed_refusal():
     assert r.status in ("out_of_scope", "fallback")
     if r.status == "out_of_scope":
         assert r.answer == REFUSALS["out_of_scope"]
+
+@pytest.mark.parametrize("question", [
+    "What is the capital of Australia?",                                   # "Australia" trùng Australia Awards
+    "How do I make sourdough bread at home?",                              # "home" trùng "home country" của Chevening
+    "Which is the best university in the world for computer science?",     # "best" trùng tên "The Best of MB"
+])
+def test_mot_tu_chung_chung_trung_kho_van_bi_tu_choi(question):
+    r = answer(question, ScriptedLLM(), KB, S)
+    assert r.status == "out_of_scope" and "write" not in steps(r)
+
+
+def test_cau_ngan_chi_co_ten_hoc_bong_van_duoc_tra_loi():
+    r = answer("Aalto?", ScriptedLLM(), KB, S)
+    assert r.status == "answered"

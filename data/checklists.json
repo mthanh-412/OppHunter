@@ -529,6 +529,293 @@
      "quote": "Other documents follow the course admission process"
     }
    ]
+  },
+  {
+   "doc": "si-scholarship-global-professionals-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ chương trình thạc sĩ qua University Admissions (Thụy Điển) trước hạn",
+     "en": "Apply for an eligible master's programme through University Admissions by the deadline",
+     "quote": "an application for an eligible master's programme through University Admissions in Sweden by the admission deadline"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp một đơn học bổng trên cổng SI trong 2 tuần mở cổng",
+     "en": "One application in the SI portal during its two-week window",
+     "quote": "one application in the SI scholarship portal during its two-week application period"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "CV theo mẫu của SI, tối đa 3 trang",
+     "en": "CV on the SI template, maximum three pages",
+     "quote": "a CV on the SI template (maximum three pages)"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Xác nhận kinh nghiệm làm việc và lãnh đạo theo mẫu SI, có ký và đóng dấu",
+     "en": "Proof of work and leadership experience on the SI template, signed and stamped",
+     "quote": "proof of work and leadership experience on the SI template, signed and stamped"
+    },
+    {
+     "id": "m5",
+     "type": "task",
+     "vi": "Hai thư giới thiệu theo mẫu SI, ít nhất một thư từ nơi làm việc",
+     "en": "Two reference letters on the SI template, one based on work",
+     "quote": "two letters of reference on the SI template, one of them based on work experience"
+    },
+    {
+     "id": "m6",
+     "type": "task",
+     "vi": "Bản chụp hộ chiếu hoặc CCCD còn hạn",
+     "en": "Copy of a valid passport or national ID card",
+     "quote": "a photocopy of a valid passport or national ID card"
+    },
+    {
+     "id": "m7",
+     "type": "task",
+     "vi": "Bài viết động lực (viết trên cổng)",
+     "en": "Written motivation in the portal",
+     "quote": "a written motivation"
+    },
+    {
+     "id": "m8",
+     "type": "info",
+     "vi": "Hồ sơ phải viết bằng tiếng Anh; có thể được yêu cầu quay video ngắn",
+     "en": "Application in English; you may be asked for a short video",
+     "quote": "The scholarship application must be in English"
+    }
+   ]
+  },
+  {
+   "doc": "nl-scholarship-netherlands-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ vào chương trình tại trường Hà Lan có tham gia",
+     "en": "Apply for a programme at a participating Dutch institution",
+     "quote": "an application for a programme at a participating Dutch institution"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng theo quy trình riêng của trường",
+     "en": "Scholarship application through the institution's own process",
+     "quote": "a scholarship application through that institution's own process"
+    }
+   ],
+   "incomplete": {
+    "quote": "Deadlines and supporting documents: not specified on the national overview"
+   }
+  },
+  {
+   "doc": "australia-awards-scholarships-vietnam-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp đơn trực tuyến qua hệ thống OASIS",
+     "en": "Online application through OASIS",
+     "quote": "an online application through OASIS"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Giấy tờ theo Policy Handbook và danh mục riêng cho Việt Nam",
+     "en": "Documents per the Policy Handbook and the Vietnam-specific list",
+     "quote": "the supporting documents listed in the Australia Awards Scholarships Policy Handbook and the Vietnam-specific documents on the Australia Awards Vietnam website"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Gộp mỗi loại giấy tờ thành một file PDF",
+     "en": "Combine each document category into a single PDF",
+     "quote": "Each document category must be combined into a single PDF"
+    }
+   ]
+  },
+  {
+   "doc": "fulbright-masters-scholarship-vietnam-2028",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Hoàn thành đơn trực tuyến",
+     "en": "Complete the online application",
+     "quote": "a complete online application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Hai bài luận",
+     "en": "Two essays",
+     "quote": "two essays"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Ba thư giới thiệu",
+     "en": "Three recommendation letters",
+     "quote": "three recommendation letters"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Bảng điểm và bằng từ đại học trở lên",
+     "en": "Transcripts and diplomas from undergraduate study onward",
+     "quote": "transcripts and diplomas from undergraduate study onward"
+    },
+    {
+     "id": "m5",
+     "type": "task",
+     "vi": "Chứng chỉ TOEFL, IELTS, TOEFL Essentials hoặc Duolingo còn hiệu lực",
+     "en": "Valid TOEFL, IELTS, TOEFL Essentials or Duolingo certificate",
+     "quote": "a valid TOEFL, IELTS, TOEFL Essentials or Duolingo certificate"
+    },
+    {
+     "id": "m6",
+     "type": "task",
+     "vi": "CV",
+     "en": "CV",
+     "quote": "a CV"
+    }
+   ]
+  },
+  {
+   "doc": "chevening-scholarships-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp đơn trên hệ thống của Chevening",
+     "en": "Online application in the Chevening system",
+     "quote": "an online application through the Chevening application system"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp hồ sơ vào 3 khóa học khác nhau ở Anh",
+     "en": "Apply to three different eligible UK courses",
+     "quote": "applications to three different eligible UK university courses"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Có thư mời vô điều kiện từ ít nhất 1 khóa trước hạn",
+     "en": "Unconditional offer from at least one course by the deadline",
+     "quote": "an unconditional offer from at least one of them by the offer deadline"
+    }
+   ]
+  },
+  {
+   "doc": "mb-chasing-scholarship-2026",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Điền form đăng ký trực tuyến",
+     "en": "Online registration form",
+     "quote": "an online registration form"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Chuẩn bị hồ sơ thể hiện thành tích và định hướng nghề nghiệp (vòng 1)",
+     "en": "Show your profile, achievements and career direction (round 1)",
+     "quote": "round 1 assesses the applicant's profile, achievements and career direction"
+    }
+   ],
+   "incomplete": {
+    "quote": "A complete supporting-document checklist: not specified."
+   }
+  },
+  {
+   "doc": "panasonic-scholarship-vietnam-2026",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Đơn xin học bổng (Mẫu 1)",
+     "en": "Scholarship application form (Form 1)",
+     "quote": "a scholarship application form (Form 1)"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Thư giới thiệu của khoa hoặc trường (Mẫu 2)",
+     "en": "Recommendation letter from the faculty or university (Form 2)",
+     "quote": "a recommendation letter from the faculty or university (Form 2)"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Bảng điểm tất cả các năm, có xác nhận",
+     "en": "Certified transcripts for all years",
+     "quote": "certified transcripts for all years"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Bản sao văn bằng, giấy khen, chứng nhận (nếu có)",
+     "en": "Copies of diplomas, awards or certificates if any",
+     "quote": "copies of diplomas, awards or certificates if any"
+    },
+    {
+     "id": "m5",
+     "type": "task",
+     "vi": "Bản sao CCCD hoặc hộ chiếu",
+     "en": "Copy of citizen ID card or passport",
+     "quote": "a copy of the citizen ID card or passport"
+    },
+    {
+     "id": "m6",
+     "type": "task",
+     "vi": "2 ảnh 4x6 chụp trong 6 tháng gần nhất",
+     "en": "Two 4x6 photos from the last 6 months",
+     "quote": "two 4x6 photos taken within the last 6 months"
+    },
+    {
+     "id": "m7",
+     "type": "task",
+     "vi": "Diện khó khăn: giấy chứng minh thu nhập hoặc giấy xác nhận hộ nghèo, cận nghèo",
+     "en": "Hardship applicants: proof of income or poor/near-poor household certificate",
+     "quote": "proof of family income below VND 42 million per year or a poor or near-poor household certificate"
+    },
+    {
+     "id": "m8",
+     "type": "info",
+     "vi": "Nộp trực tuyến hoặc gửi bưu điện tới Văn phòng học bổng Panasonic Việt Nam",
+     "en": "Submit online or by post to the Panasonic Vietnam Scholarship Office",
+     "quote": "Applications can be submitted online or by post to the Panasonic Vietnam Scholarship Office"
+    }
+   ]
+  },
+  {
+   "doc": "db-dream-leader-scholarship-2026",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Điền form đăng ký trực tuyến",
+     "en": "Online registration form",
+     "quote": "the online registration form"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Đọc kỹ hướng dẫn đăng ký chi tiết",
+     "en": "Read the detailed registration guide",
+     "quote": "the detailed registration guide linked on the official page"
+    }
+   ],
+   "incomplete": {
+    "quote": "A complete supporting-document checklist: not specified on the page."
+   }
   }
  ]
 }

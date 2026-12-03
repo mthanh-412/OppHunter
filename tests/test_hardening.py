@@ -39,7 +39,7 @@ def test_cau_hoi_binh_thuong_khong_bi_chan(text):
 
 def test_kho_du_lieu_khong_cach_ly_them():
     kb = load_kb(Settings().kb_dir)
-    assert len(kb.chunks) == 61
+    assert len(kb.chunks) == 85
     assert [c.id for c, _ in kb.quarantined] == ["scholarship-fee-notice#1"]
 
 

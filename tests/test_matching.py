@@ -34,7 +34,7 @@ def status(data, profile, doc):
 def test_moi_dieu_kien_deu_trich_nguyen_van_tu_kho(kb, data):
     # load_criteria báo lỗi nếu câu trích không có trong kho; ở đây kiểm tra thêm là phủ đủ 20 học bổng
     facts, crit = data
-    assert set(crit) == set(facts) and len(crit) == 20
+    assert set(crit) == set(facts) and len(crit) == 28
 
 
 def test_cau_trich_khong_co_trong_kho_bi_bao_loi(kb, tmp_path):
