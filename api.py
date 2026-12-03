@@ -237,10 +237,13 @@ def calendar(request: Request, stage: str | None = None, year: str | None = None
                              "Content-Disposition": 'inline; filename="opphunter-han-nop.ics"'})
 
 
+_VISIBLE = re.compile(r"[\s\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u2064\ufeff]+")
+
+
 def _accept(r: Req, request: Request) -> str:
     """Kiểm tra chung cho /chat và /chat/stream; lỗi trả mã HTTP như cũ, trước khi gọi mô hình."""
     msg = r.message.strip()
-    if not msg:
+    if not _VISIBLE.sub("", msg):   # chỉ có khoảng trắng hoặc ký tự vô hình (U+200B…): không gọi mô hình
         raise HTTPException(400, "empty message")
     if len(msg) > MAX_LEN:
         raise HTTPException(400, "message too long")

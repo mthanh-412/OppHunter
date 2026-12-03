@@ -133,3 +133,12 @@ def test_endpoint_chay_bang_ma_cung_bi_gioi_han(api, monkeypatch):
     codes = [c.get("/scholarships").status_code for _ in range(5)]
     assert codes.count(200) == 3 and codes[-1] == 429
     assert c.post("/match", json={"profile": {"stage": "university", "year": 2}}).status_code == 429
+
+
+def test_cau_hoi_chi_co_ky_tu_vo_hinh_bi_tu_choi(api):
+    # trước đây "​" lọt qua kiểm tra rỗng và vẫn tốn lượt gọi mô hình
+    c = TestClient(api.app)
+    for msg in ["​", "​ 　", "﻿ ⁠", "­"]:
+        assert c.post("/chat", json={"message": msg}).status_code == 400, repr(msg)
+        assert c.post("/chat/stream", json={"message": msg}).status_code == 400, repr(msg)
+    assert c.post("/chat", json={"message": "​Aalto deadline?"}).status_code == 200
