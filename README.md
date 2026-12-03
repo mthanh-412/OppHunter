@@ -22,11 +22,9 @@
 ```mermaid
 flowchart LR
     U["Trình duyệt<br/>(lịch sử trong localStorage)"]
-    subgraph R["Một dịch vụ web trên Render (opphunter.onrender.com)"]
-        A["api.py (FastAPI)<br/>GET / → index.html<br/>POST /chat: ≤ 500 ký tự,<br/>6 câu/phút/IP, 300 câu/ngày"]
-        C["Lõi guarded_rag<br/>agent LangGraph<br/>(13 nút, 3 công cụ)"]
-        K["data/kb/*.md<br/>BM25 trong bộ nhớ"]
-    end
+    A["api.py (FastAPI)<br/>GET / → index.html<br/>POST /chat: ≤ 500 ký tự,<br/>6 câu/phút/IP, 300 câu/ngày"]
+    C["Lõi guarded_rag<br/>agent LangGraph<br/>(13 nút, 3 công cụ)"]
+    K["data/kb/*.md<br/>BM25 trong bộ nhớ"]
     M["Gemini API"]
     L["Langfuse"]
     U -- "GET / , POST /chat" --> A
