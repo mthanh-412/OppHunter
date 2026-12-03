@@ -490,18 +490,48 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
     return g.compile()
 
 
+def _start(question: str, llm: LLM, kb: KnowledgeBase, settings: Settings | None, use_llm_judge: bool,
+           lang: str | None, history: list | None, profile: dict | None):
+    settings = settings or Settings()
+    graph = build_graph(llm, kb, settings, use_llm_judge)
+    turns = prepare_history(history or [], kb, settings.max_history_turns)
+    start_calls, t0 = llm.calls, time.monotonic()
+    state = {"question": question, "lang_hint": lang, "history": turns, "t0": t0, "c0": start_calls,
+             "profile": matching.parse_profile(profile),
+             "evidence": [], "notes": [], "trace": [], "tool_notes": [], "gaps": [], "rounds": 0}
+    return graph, state, start_calls, t0
+
+
+def _result(out: dict, llm: LLM, start_calls: int, t0: float) -> Result:
+    return Result(answer=out["answer"], status=out["status"], citations=citations(out["answer"]),
+                  trace=out["trace"], llm_calls=llm.calls - start_calls, seconds=round(time.monotonic() - t0, 2),
+                  intent=out.get("intent", "lookup"), ics=out.get("ics"))
+
+
 def answer(question: str, llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_llm_judge: bool = True,
            lang: str | None = None, history: list | None = None, profile: dict | None = None) -> Result:
     """lang: ngôn ngữ giao diện ("vi" | "en"), chỉ dùng làm tín hiệu phụ khi nhận diện ngôn ngữ câu hỏi.
     history: các tin nhắn trước [{role, text}] (không tin cậy), chỉ dùng để hiểu câu hỏi nối tiếp.
     profile: hồ sơ người dùng lưu trên trình duyệt (không tin cậy, được lọc qua matching.parse_profile), chỉ dùng cho match_tool."""
-    settings = settings or Settings()
-    graph = build_graph(llm, kb, settings, use_llm_judge)
-    turns = prepare_history(history or [], kb, settings.max_history_turns)
-    start_calls, t0 = llm.calls, time.monotonic()
-    out = graph.invoke({"question": question, "lang_hint": lang, "history": turns, "t0": t0, "c0": start_calls,
-                        "profile": matching.parse_profile(profile),
-                        "evidence": [], "notes": [], "trace": [], "tool_notes": [], "gaps": [], "rounds": 0})
-    return Result(answer=out["answer"], status=out["status"], citations=citations(out["answer"]),
-                  trace=out["trace"], llm_calls=llm.calls - start_calls, seconds=round(time.monotonic() - t0, 2),
-                  intent=out.get("intent", "lookup"), ics=out.get("ics"))
+    graph, state, start_calls, t0 = _start(question, llm, kb, settings, use_llm_judge, lang, history, profile)
+    return _result(graph.invoke(state), llm, start_calls, t0)
+
+
+def answer_stream(question: str, llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_llm_judge: bool = True,
+                  lang: str | None = None, history: list | None = None, profile: dict | None = None):
+    """Như answer() nhưng chạy từng bước: mỗi khi một nút của đồ thị xong thì phát ("progress", Result tạm thời) với
+    trace tới thời điểm đó (answer rỗng); cuối cùng phát ("result", Result). Bản nháp chưa qua validate KHÔNG bao giờ
+    được phát ra, nên người dùng chỉ thấy các bước agent đã làm, còn câu trả lời vẫn chỉ hiện sau khi đã kiểm tra xong."""
+    graph, state, start_calls, t0 = _start(question, llm, kb, settings, use_llm_judge, lang, history, profile)
+    trace: list[dict] = []
+    out = None
+    for mode, chunk in graph.stream(state, stream_mode=["updates", "values"]):
+        if mode == "values":
+            out = chunk
+            continue
+        new = [e for upd in chunk.values() if isinstance(upd, dict) for e in upd.get("trace") or []]
+        if new:
+            trace.extend(new)
+            yield "progress", Result(answer="", status="running", citations=[], trace=list(trace),
+                                     llm_calls=llm.calls - start_calls, seconds=round(time.monotonic() - t0, 2))
+    yield "result", _result(out, llm, start_calls, t0)
