@@ -35,3 +35,13 @@ def test_request_qua_lon_bi_tu_choi_va_co_header_bao_mat(api):
     home = c.get("/")
     assert "frame-ancestors 'none'" in home.headers["content-security-policy"]
     assert home.headers["x-frame-options"] == "DENY"
+
+
+def test_ho_so_gui_kem_cau_hoi(api):
+    c = TestClient(api.app)
+    r = c.post("/chat", json={"message": "Which scholarships suit me?", "lang": "en",
+                              "profile": {"stage": "graduated", "field": "business", "gpa": "abc"}}).json()
+    assert r["intent"] == "match" and r["status"] == "answered"
+    steps = [s["step"] for s in r["agent"]["steps"]]
+    assert "match_tool" in steps
+    assert c.post("/chat", json={"message": "Which scholarships suit me?", "profile": "junk"}).json()["status"] == "need_profile"

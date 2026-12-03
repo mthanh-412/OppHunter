@@ -1,0 +1,289 @@
+"""Công cụ 4: so khớp hồ sơ người dùng với điều kiện học bổng (chạy bằng mã, không gọi mô hình).
+
+Điều kiện lấy từ data/criteria.json; mỗi điều kiện có câu trích nguyên văn trong kho nên mọi kết luận đều trích dẫn được.
+Kết quả chỉ là SƠ BỘ, theo ba mức:
+  ok    – hồ sơ khớp mọi điều kiện kho ghi rõ
+  check – có điều kiện hồ sơ chưa nêu hoặc kho không ghi rõ, cần người dùng tự kiểm tra
+  fail  – có ít nhất một điều kiện kho ghi rõ mà hồ sơ không đáp ứng
+Hệ thống không kết luận "chắc chắn đủ điều kiện": điểm, ngoại ngữ và xét tuyển do từng trường quyết định.
+
+Hồ sơ người dùng (do giao diện gửi lên hoặc rút từ câu hỏi) không được gửi cho mô hình và không lưu trên máy chủ.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+from .kb import KnowledgeBase
+from .tools import Facts
+
+STAGES = ("high_school", "university", "graduated")
+FIELDS = ("economics", "finance", "accounting", "banking", "insurance", "business", "marketing", "law",
+          "it", "data", "engineering", "medicine", "education", "languages", "other")
+FUNDING = ("self", "partial", "full")
+GPA_SCALES = (4, 10)
+_RANK = {"ok": 2, "check": 1, "fail": 0}
+
+FIELD_VI = {"economics": "Kinh tế", "finance": "Tài chính", "accounting": "Kế toán – Kiểm toán", "banking": "Ngân hàng",
+            "insurance": "Bảo hiểm", "business": "Quản trị kinh doanh", "marketing": "Marketing", "law": "Luật",
+            "it": "Công nghệ thông tin", "data": "Khoa học dữ liệu", "engineering": "Kỹ thuật", "medicine": "Y – Dược",
+            "education": "Sư phạm", "languages": "Ngôn ngữ", "other": "ngành khác"}
+
+
+# ── hồ sơ ────────────────────────────────────────────────────────────────────
+def parse_profile(raw) -> dict:
+    """Chỉ nhận giá trị trong danh sách cho phép; sai định dạng thì bỏ qua (dữ liệu từ trình duyệt là không tin cậy)."""
+    p: dict = {}
+    if not isinstance(raw, dict):
+        return p
+    if raw.get("stage") in STAGES:
+        p["stage"] = raw["stage"]
+    try:
+        year = int(raw.get("year"))
+        if 1 <= year <= 6:
+            p["year"] = year
+    except (TypeError, ValueError):
+        pass
+    if raw.get("field") in FIELDS:
+        p["field"] = raw["field"]
+    if raw.get("funding") in FUNDING:
+        p["funding"] = raw["funding"]
+    try:
+        scale = int(raw.get("gpa_scale"))
+        gpa = float(raw.get("gpa"))
+        if scale in GPA_SCALES and 0 <= gpa <= scale:
+            p["gpa"], p["gpa_scale"] = gpa, scale
+    except (TypeError, ValueError):
+        pass
+    if p.get("stage") != "university":
+        p.pop("year", None)
+    return p
+
+
+def merge_profiles(saved: dict, stated: dict) -> dict:
+    """Thông tin nói trong câu hỏi ghi đè hồ sơ đã lưu."""
+    out = {**saved, **stated}
+    return parse_profile(out)
+
+
+# ── dữ liệu điều kiện ────────────────────────────────────────────────────────
+def _squash(text: str) -> str:
+    return " ".join(text.split())
+
+
+@dataclass
+class Rule:
+    status: str               # ok | check | fail
+    reason: str = ""          # lý do (tiếng Việt / tiếng Anh) khi không phải ok
+    reason_en: str = ""
+    cites: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Match:
+    facts: Facts
+    status: str
+    reasons: list[str]
+    reasons_en: list[str]
+    cites: list[str]
+    expired: bool
+
+
+def load_criteria(kb: KnowledgeBase, path: Path) -> dict[str, dict]:
+    """doc -> điều kiện; mỗi câu trích được gắn với id đoạn chứa nó. Câu trích không có trong kho thì báo lỗi ngay."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    out: dict[str, dict] = {}
+    for s in data["scholarships"]:
+        doc = s["doc"]
+        chunks = [c for c in kb.chunks if c.doc == doc]
+
+        def cite(quote: str) -> str:
+            for c in chunks:
+                if quote in _squash(c.text):
+                    return c.id
+            raise ValueError(f"criteria quote not found in {doc}: {quote!r}")
+
+        s = dict(s)
+        s["_tracks"] = {t: cite(q) for t, q in s["tracks"].items()}
+        for key in ("nationality", "funding", "fields", "excluded_fields", "min_gpa", "already_studying"):
+            if key in s:
+                s[key] = {**s[key], "cite": cite(s[key]["quote"])}
+        out[doc] = s
+    return out
+
+
+# ── so khớp ──────────────────────────────────────────────────────────────────
+def _track(track: str, cite: str, c: dict, p: dict) -> Rule:
+    stage, year = p.get("stage"), p.get("year")
+    if stage is None:
+        return Rule("check", "hồ sơ chưa nêu bạn đang học ở bậc nào", "your profile does not say your current stage", [cite])
+    if track == "undergraduate_entry":
+        if stage == "high_school":
+            return Rule("ok", cites=[cite])
+        if "already_studying" in c:
+            a = c["already_studying"]
+            return Rule("fail", "không dành cho người đã học sau phổ thông", "not open to students already in post-secondary education",
+                        [a["cite"]])
+        # người đang học hoặc đã tốt nghiệp đại học thì phải học lại từ đầu: không phải học bổng dành cho giai đoạn của họ
+        return Rule("fail", "dành cho người bắt đầu chương trình đại học", "for students starting an undergraduate degree", [cite])
+    if track == "postgraduate":
+        if stage == "graduated":
+            return Rule("ok", cites=[cite])
+        if stage == "university" and (year is None or year >= 3):   # sinh viên năm cuối thường nộp hồ sơ thạc sĩ trước khi tốt nghiệp
+            return Rule("check", "dành cho bậc sau đại học, cần tốt nghiệp trước khi nhập học",
+                        "postgraduate level: you need to graduate before enrolling", [cite])
+        return Rule("fail", "dành cho bậc sau đại học", "postgraduate level only", [cite])
+    if track == "enrolled_vn":
+        years = c.get("years") or []
+        if stage != "university":
+            return Rule("fail", "dành cho sinh viên đang học đại học", "for current university students", [cite])
+        if year is None:
+            return Rule("check", "hồ sơ chưa nêu bạn là sinh viên năm mấy", "your profile does not say your year of study", [cite])
+        if year in years:
+            return Rule("ok", cites=[cite])
+        return Rule("fail", "không đúng năm học được nhận", "not open to your year of study", [cite])
+    return Rule("check", cites=[cite])
+
+
+def _extra_rules(c: dict, p: dict) -> list[Rule]:
+    rules: list[Rule] = []
+    nat = c.get("nationality")
+    if nat and nat["status"] == "check":
+        rules.append(Rule("check", "cần xem Việt Nam có trong danh sách quốc gia được nhận không",
+                          "check whether Vietnam is an eligible country", [nat["cite"]]))
+    fund = c.get("funding")
+    if fund:
+        f = p.get("funding")
+        if f == "full":
+            rules.append(Rule("fail", "không nhận người đã có tài trợ toàn phần", "not open to fully sponsored students", [fund["cite"]]))
+        elif fund["rule"] == "self_funded" and f != "self":
+            rules.append(Rule("check", "yêu cầu tự túc tài chính", "requires self-funded applicants", [fund["cite"]]))
+    flds = c.get("fields")
+    if flds:
+        f = p.get("field")
+        if f is None:
+            rules.append(Rule("check", "chỉ nhận một số ngành, hồ sơ chưa nêu ngành", "limited to some fields; your profile has no field",
+                              [flds["cite"]]))
+        elif f not in flds["allowed"]:
+            rules.append(Rule(flds["others"], "ngành của bạn không nằm trong danh sách ngành được nêu",
+                              "your field is not among the listed fields", [flds["cite"]]))
+    excl = c.get("excluded_fields")
+    if excl and p.get("field") in excl["fields"]:
+        rules.append(Rule("fail", "ngành của bạn bị loại trừ", "your field is excluded", [excl["cite"]]))
+    gpa = c.get("min_gpa")
+    if gpa:
+        if p.get("gpa") is None:
+            rules.append(Rule("check", "có yêu cầu GPA tối thiểu, hồ sơ chưa nêu GPA", "has a minimum GPA; your profile has no GPA",
+                              [gpa["cite"]]))
+        elif p.get("gpa_scale") != gpa["scale"]:
+            rules.append(Rule("check", "ngưỡng GPA tính theo thang điểm khác với thang của bạn",
+                              "the GPA threshold uses a different scale from yours", [gpa["cite"]]))
+        elif p["gpa"] < gpa["value"]:
+            rules.append(Rule("fail", "GPA thấp hơn mức tối thiểu", "GPA below the minimum", [gpa["cite"]]))
+    return rules
+
+
+def match(profile: dict, facts: dict[str, Facts], criteria: dict[str, dict], on: date) -> list[Match]:
+    out: list[Match] = []
+    for doc, c in criteria.items():
+        f = facts.get(doc)
+        if not f:
+            continue
+        tracks = [_track(t, cid, c, profile) for t, cid in c["_tracks"].items()]
+        best = max(tracks, key=lambda r: _RANK[r.status])
+        rules = [best] + _extra_rules(c, profile)
+        status = min((r.status for r in rules), key=lambda s: _RANK[s])
+        shown = [r for r in rules if r.status == status and r.reason] if status != "ok" else []
+        cites = list(dict.fromkeys([f.chunk_id] + [x for r in rules for x in r.cites]))
+        out.append(Match(f, status, [r.reason for r in shown], [r.reason_en for r in shown], cites,
+                         bool(f.deadline and f.deadline < on)))
+    order = {"ok": 0, "check": 1, "fail": 2}
+    return sorted(out, key=lambda m: (m.expired, order[m.status], m.facts.deadline or date.max, m.facts.name))
+
+
+# ── định dạng câu trả lời ────────────────────────────────────────────────────
+LIMITS = {"ok": 7, "check": 4, "expired": 3}
+MAX_ANSWER_CHARS = 1700   # dưới giới hạn 1.800 ký tự của validator
+
+
+def _line(m: Match, vi: bool, with_reason: bool) -> str:
+    # đoạn Key facts chứa hạn nộp; dòng có lý do thì trích thêm đoạn chứa điều kiện đó
+    cites = m.cites if with_reason and m.reasons else m.cites[:1]
+    cite = "".join(f"[c:{c}]" for c in cites)
+    if m.facts.deadline:
+        when = (f"hạn nộp {m.facts.deadline.isoformat()}" if vi else f"deadline {m.facts.deadline.isoformat()}")
+    else:
+        when = "hạn nộp chưa nêu" if vi else "deadline not stated"
+    why = ""
+    if with_reason and m.reasons:
+        why = " – " + "; ".join(m.reasons if vi else m.reasons_en)
+    return f"- {m.facts.name}: {when}{why} {cite}"
+
+
+def format_matches(ms: list[Match], vi: bool) -> tuple[str, list[str]]:
+    """(câu trả lời có trích dẫn, ghi chú không cần trích dẫn do mã tạo ra)."""
+    groups = {
+        "ok": [m for m in ms if not m.expired and m.status == "ok"],
+        "check": [m for m in ms if not m.expired and m.status == "check"],
+        "expired": [m for m in ms if m.expired and m.status != "fail"],
+    }
+    titles = ({"ok": "Phù hợp sơ bộ, còn hạn nộp:", "check": "Có thể phù hợp, cần kiểm tra thêm:",
+               "expired": "Phù hợp nhưng đã hết hạn đợt này (theo dõi đợt sau):"} if vi else
+              {"ok": "Likely match, still open:", "check": "Possible match, needs checking:",
+               "expired": "Match but closed for this round (watch the next round):"})
+    lines: list[str] = []
+    hidden = 0
+    budget = MAX_ANSWER_CHARS
+    for key in ("ok", "check", "expired"):
+        rows = groups[key][: LIMITS[key]]
+        hidden += len(groups[key]) - len(rows)
+        block = [titles[key]]
+        for m in rows:
+            line = _line(m, vi, with_reason=key == "check")
+            if sum(len(x) + 1 for x in lines + block) + len(line) > budget:
+                hidden += 1          # hết chỗ: phần còn lại tóm tắt trong ghi chú
+                continue
+            block.append(line)
+        if len(block) > 1:
+            lines += block + [""]
+    fails = sum(1 for m in ms if m.status == "fail")
+    notes = []
+    if vi:
+        notes.append(f"(So khớp sơ bộ theo hồ sơ của bạn với điều kiện ghi trong kho: {sum(len(g) for g in groups.values())} học bổng "
+                     f"có thể phù hợp, {fails} chưa phù hợp. Điểm, ngoại ngữ và xét tuyển do từng trường quyết định; "
+                     "hãy kiểm tra trang chính thức trước khi nộp.)")
+        if hidden:
+            notes.append(f"Còn {hidden} học bổng khác cũng có thể phù hợp; hỏi riêng theo tên hoặc bậc học để xem thêm.")
+    else:
+        notes.append(f"(Preliminary match of your profile against the conditions in the database: "
+                     f"{sum(len(g) for g in groups.values())} possible, {fails} not matching. Grades, language scores and "
+                     "admission are decided by each university; check the official page before applying.)")
+        if hidden:
+            notes.append(f"{hidden} more scholarships may also match; ask by name or study level to see them.")
+    return "\n".join(lines).strip(), notes
+
+
+def describe_profile(p: dict, vi: bool) -> str:
+    """Một dòng tóm tắt hồ sơ đã dùng, để người dùng biết hệ thống hiểu mình thế nào."""
+    if vi:
+        stage = {"high_school": "học sinh THPT", "university": "sinh viên đại học", "graduated": "đã tốt nghiệp đại học"}.get(p.get("stage"), "chưa rõ bậc học")
+        parts = [stage + (f" năm {p['year']}" if p.get("year") else "")]
+        if p.get("field"):
+            parts.append("ngành " + FIELD_VI[p["field"]])
+        if p.get("gpa") is not None:
+            parts.append(f"GPA {p['gpa']:g}/{p['gpa_scale']}")
+        if p.get("funding"):
+            parts.append({"self": "tự túc tài chính", "partial": "có tài trợ một phần", "full": "có tài trợ toàn phần"}[p["funding"]])
+        return "Hồ sơ đã dùng: " + ", ".join(parts) + "."
+    stage = {"high_school": "high-school student", "university": "university student", "graduated": "university graduate"}.get(p.get("stage"), "stage unknown")
+    parts = [stage + (f", year {p['year']}" if p.get("year") else "")]
+    if p.get("field"):
+        parts.append("field: " + p["field"])
+    if p.get("gpa") is not None:
+        parts.append(f"GPA {p['gpa']:g}/{p['gpa_scale']}")
+    if p.get("funding"):
+        parts.append({"self": "self-funded", "partial": "partially funded", "full": "fully sponsored"}[p["funding"]])
+    return "Profile used: " + "; ".join(parts) + "."

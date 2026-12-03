@@ -48,6 +48,10 @@ def agent_activity(r: Result, kb: KnowledgeBase | None = None) -> dict:
         elif name == "list_tool":
             add_chunks(f"{d}#1" for d in t["matched"])   # đoạn Key facts
             steps.append({"step": name, "matched": len(t["matched"]), "ics": t["ics"]})
+        elif name == "match_tool":
+            add_chunks(f"{d}#1" for d in t.get("matched", []))   # đoạn Key facts
+            steps.append({"step": name, "need_profile": bool(t.get("need_profile")), "ok": t.get("ok", 0),
+                          "check": t.get("check", 0), "expired": t.get("expired", 0)})
         elif name == "deadline_tool":
             if not t.get("skipped"):
                 steps.append({"step": name, "expired": len(t["expired"]), "ics": t["ics"]})
