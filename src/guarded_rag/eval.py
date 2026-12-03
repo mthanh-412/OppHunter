@@ -7,10 +7,11 @@ Each question in data/eval/questions.jsonl has a `kind`:
   out_of_scope      -> should be refused as not covered
 
 Optional fields for the code tools (any answerable kind):
-  expected_intent   -> lookup | compare | list | remind
+  expected_intent   -> lookup | compare | list | remind | match
   expect_warning    -> true if the answer must warn that a deadline has passed
   expect_ics        -> true if a calendar file must be produced
   history           -> earlier messages [{role, text}] of the same chat, for follow-up questions
+  profile           -> the user's saved profile (stage, year, field, gpa, gpa_scale, funding), for "match" questions
 The tools depend on today's date, so evaluation runs with GRAG_TODAY fixed to EVAL_TODAY unless it is already set.
 """
 
@@ -46,7 +47,7 @@ def load_questions(path: Path | None = None) -> list[dict]:
 
 def _retrieved_docs(r: Result) -> set[str]:
     docs = {cid.split("#")[0] for t in r.trace if t["step"] == "worker" for cid in t["hits"]}
-    return docs | {d for t in r.trace if t["step"] == "list_tool" for d in t["matched"]}
+    return docs | {d for t in r.trace if t["step"] in ("list_tool", "match_tool") for d in t.get("matched", [])}
 
 
 def _final_issues(r: Result) -> list[str] | None:
@@ -70,7 +71,7 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
     os.environ.setdefault("GRAG_TODAY", EVAL_TODAY)
     rows = []
     for q in questions:
-        r = answer(q["question"], llm, kb, settings, use_llm_judge, history=q.get("history"))
+        r = answer(q["question"], llm, kb, settings, use_llm_judge, history=q.get("history"), profile=q.get("profile"))
         row = {"id": q["id"], "kind": q["kind"], "question": q["question"], "status": r.status, "answer": r.answer,
                "citations": r.citations, "llm_calls": r.llm_calls, "seconds": r.seconds,
                "repairs": sum(t["step"] == "repair" for t in r.trace)}

@@ -114,6 +114,7 @@ class Req(BaseModel):
     message: str
     lang: str = "vi"
     history: Any = []   # do trình duyệt gửi, không tin cậy; history.prepare_history tự bỏ qua dữ liệu sai định dạng
+    profile: Any = None  # hồ sơ lưu trên trình duyệt, không tin cậy; matching.parse_profile chỉ giữ giá trị hợp lệ, không lưu, không gửi cho mô hình
 
 
 INDEX = Path(__file__).resolve().parent / "index.html"
@@ -141,7 +142,8 @@ def chat(r: Req, request: Request):
 
     llm = ScriptedLLM() if OFFLINE else OpenAICompatLLM(settings.llm_base_url, settings.llm_model, settings.llm_api_key)
     try:
-        res = answer(msg, llm, kb, settings, use_llm_judge=not OFFLINE, lang=r.lang, history=r.history[-12:] if isinstance(r.history, list) else [])
+        res = answer(msg, llm, kb, settings, use_llm_judge=not OFFLINE, lang=r.lang, history=r.history[-12:] if isinstance(r.history, list) else [],
+                     profile=r.profile)
     except Exception as e:  # lỗi gọi model, hết quota...
         raise HTTPException(502, f"model error: {type(e).__name__}")
 

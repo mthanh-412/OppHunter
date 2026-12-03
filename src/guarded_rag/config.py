@@ -14,6 +14,7 @@ class Settings:
     llm_base_url: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"))
     llm_model: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_MODEL", "gemini-3.5-flash-lite"))
     llm_api_key: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_API_KEY", "unused"))
+    criteria_path: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_CRITERIA", ROOT / "data" / "criteria.json")))
     kb_dir: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_KB_DIR", ROOT / "data" / "kb")))
     top_k: int = 4                 # chunks per sub-question
     max_sub_questions: int = 3     # planner fan-out cap

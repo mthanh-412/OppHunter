@@ -14,7 +14,7 @@ VN_TZ = timezone(timedelta(hours=7))   # Việt Nam không đổi giờ theo mù
 
 from .kb import KnowledgeBase
 
-INTENTS = ("lookup", "compare", "list", "remind")
+INTENTS = ("lookup", "compare", "list", "remind", "match")
 LEVELS = ("undergraduate", "postgraduate")
 _POSTGRAD = re.compile(r"master|postgraduate|phd|doctoral", re.I)
 _UNDERGRAD = re.compile(r"undergraduate|bachelor", re.I)
