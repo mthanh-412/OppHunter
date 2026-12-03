@@ -7,18 +7,19 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Any
+import json
 import re
 import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from guarded_rag.activity import agent_activity
 from guarded_rag.config import Settings
-from guarded_rag.graph import answer
+from guarded_rag.graph import answer, answer_stream
 from guarded_rag.guards.pii import mask
 from guarded_rag.kb import load_kb
 from guarded_rag.llm import OpenAICompatLLM, ScriptedLLM
@@ -236,22 +237,27 @@ def calendar(request: Request, stage: str | None = None, year: str | None = None
                              "Content-Disposition": 'inline; filename="opphunter-han-nop.ics"'})
 
 
-@app.post("/chat")
-def chat(r: Req, request: Request):
+def _accept(r: Req, request: Request) -> str:
+    """Kiểm tra chung cho /chat và /chat/stream; lỗi trả mã HTTP như cũ, trước khi gọi mô hình."""
     msg = r.message.strip()
     if not msg:
         raise HTTPException(400, "empty message")
     if len(msg) > MAX_LEN:
         raise HTTPException(400, "message too long")
     _check_rate(client_ip(request))
+    return msg
 
-    llm = ScriptedLLM() if OFFLINE else OpenAICompatLLM(settings.llm_base_url, settings.llm_model, settings.llm_api_key)
-    try:
-        res = answer(msg, llm, kb, settings, use_llm_judge=not OFFLINE, lang=r.lang, history=r.history[-12:] if isinstance(r.history, list) else [],
-                     profile=r.profile)
-    except Exception as e:  # lỗi gọi model, hết quota...
-        raise HTTPException(502, f"model error: {type(e).__name__}")
 
+def _llm():
+    return ScriptedLLM() if OFFLINE else OpenAICompatLLM(settings.llm_base_url, settings.llm_model, settings.llm_api_key)
+
+
+def _args(r: Req) -> dict:
+    return {"use_llm_judge": not OFFLINE, "lang": r.lang, "history": r.history[-12:] if isinstance(r.history, list) else [],
+            "profile": r.profile}
+
+
+def _payload(res, msg: str) -> dict:
     sources, seen = [], set()
     for cid in res.citations:
         doc = cid.split("#")[0]
@@ -262,3 +268,40 @@ def chat(r: Req, request: Request):
     masked_q, _ = mask(msg)
     return {"answer": res.answer, "status": res.status, "sources": sources, "masked_question": masked_q,
             "intent": res.intent, "ics": res.ics, "agent": agent_activity(res, kb)}
+
+
+@app.post("/chat")
+def chat(r: Req, request: Request):
+    msg = _accept(r, request)
+    try:
+        res = answer(msg, _llm(), kb, settings, **_args(r))
+    except Exception as e:  # lỗi gọi model, hết quota...
+        raise HTTPException(502, f"model error: {type(e).__name__}")
+    return _payload(res, msg)
+
+
+def _sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@app.post("/chat/stream")
+def chat_stream(r: Req, request: Request):
+    """Như /chat nhưng trả text/event-stream: sự kiện "step" mỗi khi agent xong một bước (chỉ có các bước, không có
+    nội dung câu trả lời), rồi sự kiện "result" mang đúng JSON của /chat sau khi câu trả lời đã qua kiểm tra.
+    Lỗi mô hình giữa chừng thành sự kiện "error" (status 502), vì mã HTTP đã gửi đi từ đầu."""
+    msg = _accept(r, request)
+    llm, args = _llm(), _args(r)
+
+    def events():
+        try:
+            for kind, res in answer_stream(msg, llm, kb, settings, **args):
+                if kind == "progress":
+                    a = agent_activity(res, kb)
+                    yield _sse("step", {"steps": a["steps"], "llm_calls": a["llm_calls"], "seconds": a["seconds"]})
+                else:
+                    yield _sse("result", _payload(res, msg))
+        except Exception as e:  # lỗi gọi model, hết quota...
+            yield _sse("error", {"status": 502, "detail": f"model error: {type(e).__name__}"})
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
