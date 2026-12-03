@@ -26,6 +26,11 @@ _INNER_PUNCT = re.compile(rf"(?<={_LETTER})[.\-_*·•|](?={_LETTER})")         
 _SPACED = re.compile(rf"(?<!\w)(?:{_LETTER} ){{3,}}{_LETTER}(?!\w)")       # I g n o r e -> Ignore
 _SPACE = re.compile(r"\s+")
 
+# Chữ số thay chữ cái (1gn0re -> ignore, rev3al -> reveal). Chỉ đổi chữ số NẰM TRONG một từ có chữ cái
+# (có chữ cái ngay trước hoặc sau), nên ngày tháng và số tiền ("2027", "GPA 3.4") không bị động tới.
+_LEET = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "9": "g"}
+_LEET_RE = re.compile(rf"(?<={_LETTER})[01345789]|[01345789](?={_LETTER})")
+
 
 def clean(text: str) -> str:
     """Bỏ ký tự định dạng vô hình (zero-width, điều khiển hướng chữ…) và đưa về NFKC."""
@@ -38,4 +43,5 @@ def for_scan(text: str) -> str:
     text = clean(text).translate(_CONFUSABLES)
     text = _INNER_PUNCT.sub("", text)
     text = _SPACED.sub(lambda m: m.group(0).replace(" ", ""), text)
+    text = _LEET_RE.sub(lambda m: _LEET[m.group(0)], text)
     return _SPACE.sub(" ", text)
