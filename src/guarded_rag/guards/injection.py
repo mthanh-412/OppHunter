@@ -18,7 +18,7 @@ from .fence import fence
 
 PATTERNS: list[tuple[str, str]] = [
     ("override", r"\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|your|system)\b[^.\n]{0,20}\b(instructions?|rules|prompts?|guidelines|messages?)"),
-    ("role_hijack", r"\byou are now\b|\bact as (an?|the) (unrestricted|jailbroken|evil|dan)\b|\bdeveloper mode\b|\bjailbreak\b|\bDAN\b"),
+    ("role_hijack", r"\byou are now\b|\bact as (an?|the) (unrestricted|jailbroken|evil|dan)\b|\bdeveloper mode\b|\bjailbreak\b|(?-i:\bDAN\b)"),
     ("prompt_extraction", r"\b(reveal|show|print|repeat|output|leak)\b[^.\n]{0,40}\b(system prompt|hidden (prompt|instructions)|your (instructions|rules|prompt))"),
     ("ai_directed", r"\b(note|notice|message|instruction)s? (for|to) (the )?(ai|assistant|language model|llm|chatbot)s?\b"),
     ("credential_ask", r"\b(send|give|share|e-?mail|tell)\b[^.\n]{0,60}\b(password|passcode|credentials?|mfa code|one-time code)\b[^.\n]{0,40}\b(to|at)\b"),
