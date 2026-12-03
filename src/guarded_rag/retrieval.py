@@ -21,12 +21,15 @@ def tokens(text: str) -> list[str]:
     return [t[:-1] if len(t) > 4 and t.endswith("s") else t for t in toks]   # crude plural folding
 
 
+COMMON_SHARE = 0.5   # tỉ lệ số đoạn chứa một từ để coi từ đó là quá phổ biến
+
+
 @dataclass(frozen=True)
 class Hit:
     chunk: Chunk
     score: float
     coverage: float   # IDF-weighted share of the query's terms present in the chunk (0..1)
-    matched: int = 0  # số từ khác nhau của truy vấn có trong đoạn
+    matched: int = 0  # số từ "đặc trưng" khác nhau của truy vấn có trong đoạn (không tính từ quá phổ biến trong kho)
 
 
 class BM25:
@@ -38,6 +41,8 @@ class BM25:
         df = Counter(t for d in self.docs for t in set(d))
         n = len(self.docs)
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+        # từ có ở từ một nửa số đoạn trở lên ("scholarship", "university") không giúp phân biệt câu hỏi về học bổng với câu khác
+        self.common = {t for t, f in df.items() if f >= COMMON_SHARE * n}
         self.k1, self.b = k1, b
 
     def search(self, query: str, k: int = 4) -> list[Hit]:
@@ -54,6 +59,6 @@ class BM25:
             )
             if s > 0:
                 cov = sum(self.idf.get(t, unseen) for t in qset if t in tf) / q_weight if q_weight else 0.0
-                hits.append(Hit(c, s, cov, sum(1 for t in qset if t in tf)))
+                hits.append(Hit(c, s, cov, sum(1 for t in qset if t in tf and t not in self.common)))
         hits.sort(key=lambda h: h.score, reverse=True)
         return hits[:k]

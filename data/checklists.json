@@ -543,14 +543,53 @@
     {
      "id": "m2",
      "type": "task",
-     "vi": "Nộp đơn học bổng trên cổng SI trong 2 tuần mở cổng",
-     "en": "Apply in the SI scholarship portal during its two-week window",
-     "quote": "a separate application in the SI scholarship portal during its two-week application period"
+     "vi": "Nộp một đơn học bổng trên cổng SI trong 2 tuần mở cổng",
+     "en": "One application in the SI portal during its two-week window",
+     "quote": "one application in the SI scholarship portal during its two-week application period"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "CV theo mẫu của SI, tối đa 3 trang",
+     "en": "CV on the SI template, maximum three pages",
+     "quote": "a CV on the SI template (maximum three pages)"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Xác nhận kinh nghiệm làm việc và lãnh đạo theo mẫu SI, có ký và đóng dấu",
+     "en": "Proof of work and leadership experience on the SI template, signed and stamped",
+     "quote": "proof of work and leadership experience on the SI template, signed and stamped"
+    },
+    {
+     "id": "m5",
+     "type": "task",
+     "vi": "Hai thư giới thiệu theo mẫu SI, ít nhất một thư từ nơi làm việc",
+     "en": "Two reference letters on the SI template, one based on work",
+     "quote": "two letters of reference on the SI template, one of them based on work experience"
+    },
+    {
+     "id": "m6",
+     "type": "task",
+     "vi": "Bản chụp hộ chiếu hoặc CCCD còn hạn",
+     "en": "Copy of a valid passport or national ID card",
+     "quote": "a photocopy of a valid passport or national ID card"
+    },
+    {
+     "id": "m7",
+     "type": "task",
+     "vi": "Bài viết động lực (viết trên cổng)",
+     "en": "Written motivation in the portal",
+     "quote": "a written motivation"
+    },
+    {
+     "id": "m8",
+     "type": "info",
+     "vi": "Hồ sơ phải viết bằng tiếng Anh; có thể được yêu cầu quay video ngắn",
+     "en": "Application in English; you may be asked for a short video",
+     "quote": "The scholarship application must be in English"
     }
-   ],
-   "incomplete": {
-    "quote": "A complete supporting-document checklist: not specified on the university information page"
-   }
+   ]
   },
   {
    "doc": "nl-scholarship-netherlands-2027",
@@ -601,7 +640,7 @@
    ]
   },
   {
-   "doc": "fulbright-masters-scholarship-vietnam-2027",
+   "doc": "fulbright-masters-scholarship-vietnam-2028",
    "items": [
     {
      "id": "m1",
@@ -627,16 +666,16 @@
     {
      "id": "m4",
      "type": "task",
-     "vi": "Bằng và bảng điểm từ đại học trở lên",
-     "en": "Diplomas and transcripts from undergraduate study onward",
-     "quote": "diplomas and transcripts from undergraduate study onward"
+     "vi": "Bảng điểm và bằng từ đại học trở lên",
+     "en": "Transcripts and diplomas from undergraduate study onward",
+     "quote": "transcripts and diplomas from undergraduate study onward"
     },
     {
      "id": "m5",
      "type": "task",
-     "vi": "Chứng chỉ tiếng Anh còn hiệu lực",
-     "en": "Valid English test certificate",
-     "quote": "a valid English test certificate"
+     "vi": "Chứng chỉ TOEFL, IELTS, TOEFL Essentials hoặc Duolingo còn hiệu lực",
+     "en": "Valid TOEFL, IELTS, TOEFL Essentials or Duolingo certificate",
+     "quote": "a valid TOEFL, IELTS, TOEFL Essentials or Duolingo certificate"
     },
     {
      "id": "m6",
@@ -644,13 +683,6 @@
      "vi": "CV",
      "en": "CV",
      "quote": "a CV"
-    },
-    {
-     "id": "m7",
-     "type": "info",
-     "vi": "Không nhận hồ sơ gửi qua fax hoặc email",
-     "en": "Applications by fax or email are not considered",
-     "quote": "Applications sent by fax or email are not considered"
     }
    ]
   },

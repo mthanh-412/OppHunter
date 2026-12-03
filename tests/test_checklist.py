@@ -33,7 +33,7 @@ def test_moi_hoc_bong_deu_co_checklist_trich_tu_kho(kb, lists):
 def test_danh_muc_chua_day_du_duoc_danh_dau(lists):
     assert lists["future-vpbanker-scholarship-2026"]["incomplete"]
     assert not lists["reach-oxford-scholarship-2027"]["incomplete"]
-    assert sum(c["incomplete"] for c in lists.values()) == 14
+    assert sum(c["incomplete"] for c in lists.values()) == 13
 
 
 def test_cau_trich_bia_bi_bao_loi(kb, tmp_path):

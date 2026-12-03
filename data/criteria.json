@@ -235,6 +235,15 @@
    "nationality": {
     "status": "ok",
     "quote": "which include Vietnam"
+   },
+   "fields": {
+    "allowed": [
+     "it",
+     "data",
+     "engineering"
+    ],
+    "others": "check",
+    "quote": "Governance, Public Health, Entrepreneurship and Innovation or STEM"
    }
   },
   {
@@ -259,7 +268,7 @@
    }
   },
   {
-   "doc": "fulbright-masters-scholarship-vietnam-2027",
+   "doc": "fulbright-masters-scholarship-vietnam-2028",
    "tracks": {
     "postgraduate": "hold a bachelor's degree and have at least two years of work experience after graduation"
    },
@@ -271,7 +280,7 @@
     "fields": [
      "medicine"
     ],
-    "quote": "Medicine and pharmacy, dentistry and nursing are excluded"
+    "quote": "Medical training and medicine are excluded"
    }
   },
   {
