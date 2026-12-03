@@ -38,8 +38,12 @@ def _fold(line: str) -> list[str]:
     return [out[0]] + [" " + x for x in out[1:]]
 
 
-def _rows(facts: dict[str, Facts], criteria: dict[str, dict], on: date, profile: dict, level: str | None):
+def _rows(facts: dict[str, Facts], criteria: dict[str, dict], on: date, profile: dict, level: str | None,
+          docs: list[str] | None = None):
     """[(Facts, dòng mô tả trạng thái)] của các học bổng còn hạn, có ghi hạn nộp."""
+    if docs:   # danh sách người dùng đang theo dõi: chỉ những học bổng này
+        rows = [facts[d] for d in dict.fromkeys(docs) if d in facts]
+        return [(f, None) for f in sorted(rows, key=lambda f: (f.deadline or date.max, f.name)) if f.deadline and f.deadline >= on]
     if profile.get("stage"):
         ms = matching.match(profile, facts, criteria, on)
         return [(m.facts, m) for m in ms if m.status != "fail" and not m.expired and m.facts.deadline]
@@ -47,16 +51,19 @@ def _rows(facts: dict[str, Facts], criteria: dict[str, dict], on: date, profile:
 
 
 def calendar_feed(facts: dict[str, Facts], criteria: dict[str, dict], on: date, profile: dict | None = None,
-                  level: str | None = None, vi: bool = True) -> str:
+                  level: str | None = None, vi: bool = True, docs: list[str] | None = None) -> str:
     profile = profile or {}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     name = "OppHunter – hạn nộp học bổng" if vi else "OppHunter – scholarship deadlines"
-    about = (matching.describe_profile(profile, True) if profile.get("stage") else "Mọi học bổng còn hạn trong cơ sở dữ liệu.") if vi else \
-            (matching.describe_profile(profile, False) if profile.get("stage") else "All open scholarships in the database.")
+    if docs:
+        about = "Các học bổng bạn đang theo dõi." if vi else "The scholarships you are tracking."
+    else:
+        about = (matching.describe_profile(profile, True) if profile.get("stage") else "Mọi học bổng còn hạn trong cơ sở dữ liệu.") if vi else \
+                (matching.describe_profile(profile, False) if profile.get("stage") else "All open scholarships in the database.")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OppHunter//Scholarship deadlines//VI", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", f"X-WR-CALNAME:{_esc(name)}", f"X-WR-CALDESC:{_esc(about)}", "X-WR-TIMEZONE:Asia/Ho_Chi_Minh",
              "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"]
-    for f, m in _rows(facts, criteria, on, profile, level):
+    for f, m in _rows(facts, criteria, on, profile, level, docs):
         d = f.deadline
         if m is None:
             status = ""
