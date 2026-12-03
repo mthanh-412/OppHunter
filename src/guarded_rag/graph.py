@@ -363,7 +363,12 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         return {"answer": answer, "attempts": state.get("attempts", 0) + 1, "trace": ev("repair", chars=len(answer), calls=1)}
 
     def fallback(state: State) -> State:
-        answer = _notes_block(state) or refusals(state)["out_of_scope"]
+        notes = _notes_block(state)
+        # ghi chú được trích nguyên văn (thường bằng tiếng Anh như trang chính thức), nên báo trước cho người hỏi
+        lead = ("Mình chưa soạn được câu trả lời hoàn chỉnh trong giới hạn xử lý, nên dưới đây là các ý trích nguyên văn "
+                "từ nguồn chính thức (giữ nguyên ngôn ngữ của nguồn):" if state.get("vi") else
+                "I could not finish a full answer within the processing limit, so here are the points quoted from the official sources:")
+        answer = f"{lead}\n{notes}" if notes else refusals(state)["out_of_scope"]
         return {"answer": answer, "status": "fallback", "trace": ev("fallback", reason=state.get("issues") or "budget")}
 
     # ── công cụ chạy bằng mã, không gọi model ────────────────────────────────
