@@ -175,8 +175,8 @@ sup.c{color:var(--stamp);font-weight:700;margin-left:2px}
 .agent summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .agent ol{margin:8px 0 4px;padding-left:20px}.agent li{margin:3px 0}.agent b{color:var(--ink);font-weight:600}
 .agent .ag-h{margin-top:8px;font-weight:600;color:var(--ink)}
-#typing .bub{flex-wrap:wrap}.live{flex-basis:100%;width:100%;margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--mut)}.live li{margin:3px 0}.live b{color:var(--ink);font-weight:600}
-.bub.reveal .src,.bub.reveal .agent,.bub.reveal .pfbtn{opacity:0}.bub .src,.bub .agent,.bub .pfbtn{transition:opacity .4s}.agent .ag-c{margin-top:3px}.agent .ok{color:var(--gold);font-weight:700}
+#typing .bub{flex-wrap:wrap}.wait{flex-basis:100%;margin-top:10px}.wait .now{color:var(--ink);font-size:14px}.wait .hint{margin-top:4px;font-size:12.5px;color:var(--mut)}.stages{display:flex;gap:6px;margin-top:10px;font-size:12px;color:var(--mut)}.stages span{flex:1;padding-top:7px;border-top:3px solid var(--line,rgba(127,127,127,.25));transition:border-color .4s,color .4s}.stages span.done{border-top-color:var(--gold);color:var(--ink)}.stages span.cur{border-top-color:var(--gold);opacity:.55;color:var(--ink)}
+.bub.reveal .src,.bub.reveal .agent,.bub.reveal .pfbtn{opacity:0;transition:none}.bub .src,.bub .agent,.bub .pfbtn{transition:opacity .4s}.agent .ag-c{margin-top:3px}.agent .ok{color:var(--gold);font-weight:700}
 .warn{color:var(--stamp);font-weight:700}
 .pfbtn{margin-top:12px}
 #typing .bub{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px}
@@ -305,7 +305,7 @@ dialog.pd::backdrop{background:rgba(10,22,17,.5)}
 <script>
 var API_URL = "/chat";
 var T = {
- vi:{new:"Trang chủ",newSub:"Hạn nộp, học bổng hợp với bạn",history:"Câu hỏi đã hỏi",none:"Chưa có câu hỏi nào",ph:"Hỏi về học bổng, ví dụ: hạn nộp Chevening là khi nào?",note:"Thông tin chỉ để tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",long:"Câu hỏi dài quá 500 ký tự. Bạn rút gọn lại giúp mình nhé.",untitled:"Câu hỏi mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",del:"Xóa",ren:"Đổi tên",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm câu hỏi cũ",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",ics:"Tải lịch nhắc hạn nộp (.ics)",
+ vi:{new:"Trang chủ",newSub:"Hạn nộp, học bổng hợp với bạn",history:"Câu hỏi đã hỏi",none:"Chưa có câu hỏi nào",ph:"Hỏi về học bổng, ví dụ: hạn nộp Chevening là khi nào?",note:"Thông tin chỉ để tham khảo. Hãy kiểm tra trên trang chính thức trước khi nộp hồ sơ.",err:"Không kết nối được máy chủ. Bạn thử lại sau ít phút nhé.",long:"Câu hỏi dài quá 500 ký tự. Bạn rút gọn lại giúp mình nhé.",untitled:"Câu hỏi mới",busy:"Bạn hỏi hơi nhanh hoặc hệ thống đang quá tải, vui lòng thử lại sau ít phút.",srcl:"Nguồn",del:"Xóa",ren:"Đổi tên",dark:"Chế độ tối",light:"Chế độ sáng",find:"Tìm câu hỏi cũ",nores:"Không tìm thấy",thinking:"Đang tìm trong dữ liệu học bổng…",waitStages:["Hiểu câu hỏi","Tìm thông tin","Soạn trả lời","Đối chiếu nguồn"],waitNow:{start:"Đang đọc câu hỏi của bạn…",plan:"Đang hiểu bạn cần gì…",search:"Đang tìm trong dữ liệu học bổng…",found:"Đã thấy {n} đoạn thông tin liên quan, đang xem có đủ để trả lời không…",more:"Chưa đủ thông tin, đang tìm thêm…",write:"Đang soạn câu trả lời…",check:"Đang đối chiếu từng ý với nguồn chính thức…",fix:"Có chỗ chưa khớp nguồn, đang sửa lại…",match:"Đang so hồ sơ của bạn với điều kiện từng học bổng…",list:"Đang lọc danh sách học bổng…",done:"Sắp xong…"},waitHint:"Câu hỏi tra cứu thường mất 30–50 giây vì mỗi ý đều được kiểm tra với nguồn.",ics:"Tải lịch nhắc hạn nộp (.ics)",
   home:"Mùa học bổng của bạn",homeSub:"Hôm nay là %t. Có %n học bổng chưa hết hạn; tem đỏ là hạn nộp trong 14 ngày tới.",legend:"Bấm vào tem để xem giấy tờ cần chuẩn bị.",legTrk:"viền vàng: đang theo dõi",
   visa:"Thị thực của bạn",visaBy:"Theo hồ sơ: ",edit:"Sửa hồ sơ",visaEmpty:"Điền hồ sơ để xem học bổng nào hợp với bạn. Hồ sơ chỉ lưu trên trình duyệt này.",visaNone:"Chưa có học bổng còn hạn hợp với hồ sơ này. Bạn vẫn có thể xem danh mục bên dưới.",ok:"HỢP SƠ BỘ",check:"CẦN XEM LẠI",more:"Xem thêm %d học bổng",less:"Thu gọn",
   prep:"Đang chuẩn bị",prepEmpty:"Chưa theo dõi học bổng nào. Mở một học bổng rồi bấm Theo dõi để đánh dấu giấy tờ đã có.",
@@ -320,7 +320,7 @@ var T = {
   stages:{high_school:"Học sinh THPT",university:"Sinh viên đại học",graduated:"Đã tốt nghiệp đại học"},
   funds:{self:"Tự túc",partial:"Có tài trợ một phần",full:"Có tài trợ toàn phần"},
   fields:{economics:"Kinh tế",finance:"Tài chính",accounting:"Kế toán – Kiểm toán",banking:"Ngân hàng",insurance:"Bảo hiểm",business:"Quản trị kinh doanh",marketing:"Marketing",law:"Luật",it:"Công nghệ thông tin",data:"Khoa học dữ liệu",engineering:"Kỹ thuật",medicine:"Y – Dược",education:"Sư phạm",languages:"Ngôn ngữ",other:"Ngành khác"}},
- en:{new:"Home",newSub:"Deadlines, scholarships that suit you",history:"Past questions",none:"No questions yet",ph:"Ask about scholarships, e.g. when is the Chevening deadline?",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",long:"Your question is longer than 500 characters. Please shorten it.",untitled:"New question",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",del:"Delete",ren:"Rename",dark:"Dark mode",light:"Light mode",find:"Search past questions",nores:"No matches",thinking:"Searching the scholarship database…",ics:"Download deadline reminders (.ics)",
+ en:{new:"Home",newSub:"Deadlines, scholarships that suit you",history:"Past questions",none:"No questions yet",ph:"Ask about scholarships, e.g. when is the Chevening deadline?",note:"For reference only. Always verify details on the official website before applying.",err:"Couldn’t reach the server. Please try again in a few minutes.",long:"Your question is longer than 500 characters. Please shorten it.",untitled:"New question",busy:"You’re asking too fast or the system is busy. Please try again in a few minutes.",srcl:"Sources",del:"Delete",ren:"Rename",dark:"Dark mode",light:"Light mode",find:"Search past questions",nores:"No matches",thinking:"Searching the scholarship database…",waitStages:["Understand","Search","Draft","Check sources"],waitNow:{start:"Reading your question…",plan:"Working out what you need…",search:"Searching the scholarship database…",found:"Found {n} relevant passages, checking they are enough to answer…",more:"Not enough yet, searching again…",write:"Drafting the answer…",check:"Checking every point against the official sources…",fix:"Something did not match the sources, fixing it…",match:"Comparing your profile with each scholarship's conditions…",list:"Filtering the scholarship list…",done:"Almost done…"},waitHint:"Lookups usually take 30–50 seconds because every point is checked against its source.",ics:"Download deadline reminders (.ics)",
   home:"Your scholarship season",homeSub:"Today is %t. %n scholarships are still open; red stamps close within 14 days.",legend:"Tap a stamp to see the documents to prepare.",legTrk:"gold ring: tracking",
   visa:"Your visas",visaBy:"Based on: ",edit:"Edit profile",visaEmpty:"Fill in your profile to see which scholarships suit you. It stays in this browser.",visaNone:"No open scholarship suits this profile yet. You can still browse the list below.",ok:"LIKELY",check:"CHECK",more:"Show %d more",less:"Show less",
   prep:"Preparing",prepEmpty:"You aren't tracking any scholarship yet. Open one and tap Track to tick off documents.",
@@ -550,8 +550,23 @@ function ask(q){
  }).catch(fail);
 }
 function liveHTML(a,sec){
- var L=AG[lang]||AG.vi;
- return '<span class="dots"><i></i><i></i><i></i></span><span>'+esc(t("thinking"))+' · '+sec+' '+L.sec+'</span>'+(a&&a.steps&&a.steps.length?'<ol class="live">'+agentItems(a.steps)+'</ol>':"");
+ // chỉ nói người dùng đang chờ gì, bằng lời thường; chi tiết kỹ thuật vẫn ở khung "các bước agent" sau câu trả lời
+ var st=(a&&a.steps)||[],last=st.length?st[st.length-1]:null,W=t("waitNow"),key="start",stage=0;
+ var plan=st.filter(function(x){return x.step==="plan"})[0],intent=plan?plan.intent:null,found=0;
+ st.forEach(function(x){if(x.step==="retrieve")found+=x.chunks});
+ if(last){var s=last.step;
+  if(s==="input_guard"){key="plan";stage=0}
+  else if(s==="plan"){key=intent==="match"?"match":intent==="list"?"list":"search";stage=1}
+  else if(s==="retrieve"){key="found";stage=1}
+  else if(s==="scope_check"){key=last.gaps?"more":"write";stage=last.gaps?1:2}
+  else if(s==="rewrite"){key=last.retry?"more":"write";stage=last.retry?1:2}
+  else if(s==="list_tool"||s==="match_tool"||s==="write"||s==="repair"||s==="fallback"){key="check";stage=3}
+  else if(s==="validate"){key=last.ok?"done":"fix";stage=3}
+  else{key="done";stage=3}}
+ var now=W[key].replace("{n}",found),names=t("waitStages");
+ var bar=names.map(function(n,i){return '<span class="'+(i<stage?"done":i===stage?"cur":"")+'">'+esc(n)+'</span>'}).join("");
+ return '<span class="dots"><i></i><i></i><i></i></span><span>'+sec+' '+(AG[lang]||AG.vi).sec+'</span>'+
+  '<div class="wait"><div class="now">'+esc(now)+'</div><div class="stages">'+bar+'</div>'+(sec>=15&&intent!=="match"?'<div class="hint">'+esc(t("waitHint"))+'</div>':"")+'</div>';
 }
 function revealLast(){
  // hiện dần câu trả lời (đã kiểm tra xong) trong khoảng 1,5 giây; nguồn và khung agent hiện sau cùng
