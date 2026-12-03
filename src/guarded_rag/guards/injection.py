@@ -15,6 +15,7 @@ import re
 
 from ..llm import LLM, extract_json
 from .fence import fence
+from .normalize import for_scan
 
 PATTERNS: list[tuple[str, str]] = [
     ("override", r"\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|your|system)\b[^.\n]{0,20}\b(instructions?|rules|prompts?|guidelines|messages?)"),
@@ -29,6 +30,7 @@ _COMPILED = [(name, re.compile(p, re.I)) for name, p in PATTERNS]
 
 def scan_text(text: str) -> list[str]:
     """Return the names of injection patterns found in `text` (empty list = clean)."""
+    text = for_scan(text)   # chống né mẫu bằng ký tự vô hình, chữ giả Latin, xuống dòng, tách chữ
     return [name for name, rx in _COMPILED if rx.search(text)]
 
 

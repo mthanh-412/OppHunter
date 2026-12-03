@@ -27,3 +27,11 @@ def test_list_with_no_match_reports_no_match(api):
     c = TestClient(api.app)
     r = c.post("/chat", json={"message": "Which scholarships for master's students close before 2026-12-05?", "lang": "en"}).json()
     assert r["status"] == "no_match" and r["intent"] == "list"
+
+def test_request_qua_lon_bi_tu_choi_va_co_header_bao_mat(api):
+    c = TestClient(api.app)
+    big = {"message": "Aalto deadline?", "history": [{"role": "user", "text": "a" * 70_000}]}
+    assert c.post("/chat", json=big).status_code == 413
+    home = c.get("/")
+    assert "frame-ancestors 'none'" in home.headers["content-security-policy"]
+    assert home.headers["x-frame-options"] == "DENY"

@@ -14,6 +14,11 @@ CONTACT = re.compile(r"https?://\S+|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 REFUSAL = re.compile(
     r"\b(could not find|not covered|don't know|do not know|cannot answer"
     r"|không tìm thấy|không có thông tin|không thể trả lời|không biết)\b", re.I)
+# Tên miền không kèm https:// (ví dụ "scholarship-fees.com", "www.example.org"): cách thường gặp để dẫn người dùng tới trang lừa đảo
+BARE_DOMAIN = re.compile(
+    r"(?<![\w@/.-])(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
+    r"(?:com|net|org|edu|gov|info|biz|io|co|me|app|site|online|xyz|top|link|click|vn|uk|fi|ca|jp|tw|au|us|nz|sg|kr|cn|de|fr|nl)"
+    r"(?![\w-])", re.I)
 MAX_CHARS = 1800
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 NUMBER = re.compile(r"\d[\d,.]*\d")
@@ -64,6 +69,9 @@ def validate(answer: str, evidence: dict[str, str]) -> list[str]:
     for contact in CONTACT.findall(text):
         if contact.rstrip(".,)") not in corpus:
             issues.append(f"link or address not found in cited evidence: {contact}")
+    for domain in BARE_DOMAIN.findall(CONTACT.sub(" ", text)):
+        if domain.lower() not in corpus.lower():
+            issues.append(f"domain not found in cited evidence: {domain}")
     body = re.sub(r"(?m)^\s*\d+[.)]\s+", "", CITE.sub("", text))
     for d in DATE.findall(body):
         if d not in corpus:
