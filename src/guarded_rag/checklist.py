@@ -8,6 +8,7 @@ Trạng thái đã tick do trình duyệt của người dùng lưu; máy chủ 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .kb import KnowledgeBase
@@ -38,12 +39,32 @@ def load_checklists(kb: KnowledgeBase, path: Path) -> dict[str, dict]:
     return out
 
 
+# từ chung chung bỏ đi khi rút gọn tên học bổng để in lên con tem hạn nộp
+_GENERIC = {"university", "excellence", "international", "undergraduate", "scholarship", "scholarships", "global",
+            "the", "of", "for", "best", "tuition", "reduction", "students", "inspiring", "master's", "season",
+            "companion", "future", "futures", "leaders", "sustainability", "higher", "education", "awards",
+            "vietnam", "think", "big", "dream", "leader", "reach", "chasing", "professionals", "intake"}
+
+
+def short_name(name: str) -> str:
+    """Tên ngắn cho con tem: "… (University of Reading)" -> "Reading", "SI Scholarship … (Swedish Institute)" -> "SI"."""
+    m = re.search(r"\(([^)]*)\)\s*$", name)
+    if m:
+        u = re.match(r"University of (.+)$", m.group(1)) or re.match(r"(\S+) University$", m.group(1))
+        if u:
+            return u.group(1)
+    base = re.sub(r"\s*\([^)]*\)", "", name)
+    base = re.sub(r"\b\d{4}(?:[/-]\d{2,4})?\b", "", base)
+    words = [w for w in base.split() if w.lower() not in _GENERIC]
+    return " ".join(words[:2]) or name
+
+
 def catalog(facts: dict[str, Facts], checklists: dict[str, dict]) -> list[dict]:
     """Danh mục học bổng cho giao diện: tên, hạn nộp, bậc học, link chính thức, checklist (không có câu trích để gọn)."""
     rows = []
     for doc, f in facts.items():
         c = checklists.get(doc, {"items": [], "incomplete": True, "cite": None})
-        rows.append({"id": doc, "name": f.name, "deadline": f.deadline.isoformat() if f.deadline else None, "level": f.level,
+        rows.append({"id": doc, "name": f.name, "short": short_name(f.name), "deadline": f.deadline.isoformat() if f.deadline else None, "level": f.level,
                      "link": f.url, "cite": c["cite"], "incomplete": c["incomplete"],
                      "items": [{"id": i["id"], "type": i["type"], "vi": i["vi"], "en": i["en"]} for i in c["items"]]})
     return sorted(rows, key=lambda r: (r["deadline"] is None, r["deadline"] or "", r["name"]))

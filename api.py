@@ -119,12 +119,35 @@ class Req(BaseModel):
 
 
 INDEX = Path(__file__).resolve().parent / "index.html"
+FONTS = Path(__file__).resolve().parent / "static" / "fonts"
+FONT_NAME = re.compile(r"[a-z0-9-]{1,80}\.woff2")
+
+
+def _page() -> str:
+    """index.html; nếu chưa có file SVN Gilroy trong static/fonts thì bỏ đường dẫn tới nó (font vẫn dùng được
+    khi máy người xem đã cài sẵn, qua local()), để trình duyệt không gọi file không tồn tại."""
+    html = INDEX.read_text(encoding="utf-8")
+    if not any(FONTS.glob("svn-gilroy-*.woff2")):
+        html = re.sub(r',url\(/fonts/svn-gilroy-[a-z]+\.woff2\) format\("woff2"\)', "", html)
+    return html
+
+
+PAGE = _page()
 
 
 @app.get("/")
 def home():
     """Giao diện web, phục vụ từ cùng máy chủ với API nên không cần trang tĩnh riêng."""
-    return FileResponse(INDEX, media_type="text/html")
+    return Response(PAGE, media_type="text/html; charset=utf-8")
+
+
+@app.get("/fonts/{name}")
+def font(name: str):
+    """Font tự host (CSP chỉ cho tải tài nguyên từ chính máy chủ). Chỉ nhận tên file .woff2 hợp lệ, không có ../"""
+    path = FONTS / name
+    if not FONT_NAME.fullmatch(name) or not path.is_file():
+        raise HTTPException(404, "font not found")
+    return FileResponse(path, media_type="font/woff2", headers={"Cache-Control": "public, max-age=604800"})
 
 
 @app.get("/health")
@@ -141,6 +164,23 @@ CATALOG = checklist.catalog(FACTS, checklist.load_checklists(kb, settings.checkl
 def scholarships():
     """Danh mục học bổng kèm checklist giấy tờ, cho phần Đang chuẩn bị trên giao diện. Dữ liệu tĩnh từ kho, không gọi mô hình."""
     return {"today": tools.today().isoformat(), "scholarships": CATALOG}
+
+
+class MatchReq(BaseModel):
+    profile: Any = None
+
+
+@app.post("/match")
+def match_profile(r: MatchReq):
+    """Học bổng hợp với hồ sơ, cho mục "Thị thực của bạn" ở trang chủ. Chỉ chạy luật so khớp, không gọi mô hình,
+    không lưu hồ sơ. Trả về cả học bổng cần kiểm tra thêm; bỏ học bổng không hợp và đã hết hạn."""
+    p = matching.parse_profile(r.profile)
+    if not p.get("stage"):
+        return {"today": tools.today().isoformat(), "matches": []}
+    ms = matching.match(p, FACTS, CRITERIA, tools.today())
+    return {"today": tools.today().isoformat(),
+            "matches": [{"id": m.facts.doc, "status": m.status, "reasons": m.reasons, "reasons_en": m.reasons_en}
+                        for m in ms if m.status != "fail" and not m.expired]}
 
 
 @app.get("/calendar.ics")

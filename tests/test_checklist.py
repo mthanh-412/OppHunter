@@ -78,3 +78,12 @@ def test_api_danh_muc_va_lich_theo_doi(monkeypatch):
     assert "quote" not in json.dumps(j)                                   # giao diện không cần câu trích, gửi gọn
     ics = c.get("/calendar.ics", params={"docs": "reach-oxford-scholarship-2027,khong-co-that,<script>"}).text
     assert ics.count("BEGIN:VEVENT") == 2 and "<script>" not in ics and "khong-co-that" not in ics
+
+
+def test_ten_ngan_tren_tem():
+    from guarded_rag.checklist import short_name
+    assert short_name("Undergraduate Excellence Scholarship 2027 (University of Reading)") == "Reading"
+    assert short_name("Inspiring Excellence Undergraduate Scholarship 2027 (Durham University)") == "Durham"
+    assert short_name("SI Scholarship for Global Professionals 2027/28 (Swedish Institute)") == "SI"
+    assert short_name("APU Tuition Reduction Scholarship for International Students (Ritsumeikan Asia Pacific University)") == "APU"
+    assert short_name("Fulbright Master's Scholarship for Vietnam 2028-2029") == "Fulbright"

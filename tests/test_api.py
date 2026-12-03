@@ -45,3 +45,27 @@ def test_ho_so_gui_kem_cau_hoi(api):
     steps = [s["step"] for s in r["agent"]["steps"]]
     assert "match_tool" in steps
     assert c.post("/chat", json={"message": "Which scholarships suit me?", "profile": "junk"}).json()["status"] == "need_profile"
+
+
+def test_ghep_ho_so_cho_trang_chu_chi_chay_luat(api):
+    c = TestClient(api.app)
+    assert c.post("/match", json={"profile": None}).json()["matches"] == []
+    ms = c.post("/match", json={"profile": {"stage": "high_school", "field": "business"}}).json()["matches"]
+    ids = {m["id"] for m in ms}
+    assert "durham-inspiring-excellence-undergraduate-scholarship-2027" in ids
+    assert all(m["status"] in ("ok", "check") for m in ms)
+    # hồ sơ sai định dạng bị bỏ qua, không lỗi
+    assert c.post("/match", json={"profile": {"stage": "<script>", "gpa": "abc"}}).status_code == 200
+
+
+def test_font_tu_host_va_chan_duong_dan_la(api):
+    c = TestClient(api.app)
+    r = c.get("/fonts/be-vietnam-pro-vietnamese-400-normal.woff2")
+    assert r.status_code == 200 and r.headers["content-type"] == "font/woff2"
+    for bad in ("/fonts/..%2Fapi.py", "/fonts/api.py", "/fonts/khong-co.woff2"):
+        assert c.get(bad).status_code == 404
+
+
+def test_trang_khong_goi_file_svn_gilroy_khi_chua_co(api):
+    html = TestClient(api.app).get("/").text
+    assert "SVN-Gilroy" in html and "/fonts/svn-gilroy-" not in html
