@@ -20,6 +20,8 @@ _PATTERNS = [
 
 # Ngày tháng (2027-01-22, 22/01/2027, 22-01-2027) không phải số điện thoại.
 _DATE = re.compile(r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}")
+# Năm học / đợt học bổng (2027-2028, 2028 – 2029) cũng không phải số điện thoại: tên nhiều học bổng có dạng này.
+_YEARS = re.compile(r"(?:19|20)\d{2}\s*[-–/]\s*(?:19|20)\d{2}")
 
 
 def _luhn_ok(digits: str) -> bool:
@@ -48,7 +50,7 @@ def mask(text: str) -> tuple[str, PiiMap]:
             raw = m.group(0)
             if kind == "CARD" and not _luhn_ok(re.sub(r"\D", "", raw)):
                 return raw
-            if kind == "PHONE" and _DATE.fullmatch(raw.strip()):
+            if kind == "PHONE" and (_DATE.fullmatch(raw.strip()) or _YEARS.fullmatch(raw.strip())):
                 return raw
             if raw not in seen:
                 counters[kind] = counters.get(kind, 0) + 1
