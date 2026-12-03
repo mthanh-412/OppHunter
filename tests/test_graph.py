@@ -52,6 +52,15 @@ def test_budget_exhaustion_degrades_to_cited_extractive_answer():
     r = answer(Q_A, ScriptedLLM(sabotage_first_write=True), KB, tight)
     assert r.status == "fallback"
     assert r.citations
+    assert r.answer.startswith("I could not finish a full answer")
+
+
+def test_tra_loi_du_phong_bao_truoc_bang_tieng_viet():
+    # ghi chú trích nguyên văn thường bằng tiếng Anh; người hỏi tiếng Việt cần biết vì sao
+    tight = Settings(llm_call_budget=2)
+    r = answer("Hạn nộp học bổng Reach Oxford là khi nào?", ScriptedLLM(sabotage_first_write=True), KB, tight)
+    assert r.status == "fallback" and r.citations
+    assert r.answer.startswith("Mình chưa soạn được câu trả lời hoàn chỉnh")
 
 
 def test_pii_never_reaches_the_model_but_is_restored():
