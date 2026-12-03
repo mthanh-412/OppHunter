@@ -1,0 +1,534 @@
+{
+ "_ghi_chu": "Checklist giấy tờ của từng học bổng, rút từ mục Required documents trong data/kb. Mỗi mục có 'quote' là đoạn nguyên văn trong kho (tests/test_checklist.py kiểm tra). type=info là thông tin, không cần tick. 'incomplete' có nghĩa là kho ghi danh mục chưa đầy đủ: giao diện nhắc người dùng xem thêm trên trang chính thức. id của mục là cố định để trình duyệt lưu trạng thái đã tick; khi sửa thì chỉ thêm id mới, không đánh lại số.",
+ "scholarships": [
+  {
+   "doc": "aalto-university-excellence-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Đăng ký học bổng ngay trong hồ sơ xét tuyển chương trình",
+     "en": "Request the scholarship in your programme admission application",
+     "quote": "request the scholarship as part of the programme admission application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Bằng cấp và bảng điểm",
+     "en": "Academic certificates and transcripts",
+     "quote": "Academic certificates and transcripts"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Chứng chỉ ngoại ngữ",
+     "en": "Proof of language proficiency",
+     "quote": "proof of language proficiency"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Giấy tờ riêng theo yêu cầu của chương trình đã chọn",
+     "en": "Programme-specific admission documents",
+     "quote": "programme-specific admission documents"
+    }
+   ]
+  },
+  {
+   "doc": "apu-tuition-reduction-scholarship-international-students",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Hồ sơ xét tuyển vào APU",
+     "en": "APU admission application",
+     "quote": "an APU admission application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Học bạ, bảng điểm",
+     "en": "Academic records",
+     "quote": "academic records"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Chứng chỉ ngoại ngữ",
+     "en": "Proof of language proficiency",
+     "quote": "proof of language proficiency"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Thông tin tài chính",
+     "en": "Financial information",
+     "quote": "financial information"
+    }
+   ],
+   "incomplete": {
+    "quote": "The exact checklist depends on the application route."
+   }
+  },
+  {
+   "doc": "bristol-think-big-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học tại Bristol và lấy mã hồ sơ (application ID)",
+     "en": "Bristol course application and application ID",
+     "quote": "a University of Bristol course application and application ID"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng quốc tế trực tuyến",
+     "en": "Online international scholarship application",
+     "quote": "the online international scholarship application"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Minh chứng bổ sung theo yêu cầu trong đơn",
+     "en": "Supporting evidence as requested",
+     "quote": "Supporting evidence must be provided as requested in the application"
+    }
+   ]
+  },
+  {
+   "doc": "durham-inspiring-excellence-undergraduate-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học qua UCAS, có mã UCAS ID",
+     "en": "UCAS course application and UCAS ID",
+     "quote": "a UCAS course application and UCAS ID"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng trực tuyến",
+     "en": "Online scholarship application",
+     "quote": "followed by the online scholarship application"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Bài viết về thành tích, tiềm năng và tác động mong muốn",
+     "en": "Statements about achievements, potential and expected impact",
+     "quote": "statements about achievements, potential and expected impact"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Minh chứng bổ sung theo điều khoản chính thức",
+     "en": "Additional evidence under the official terms",
+     "quote": "Additional evidence must follow the official terms"
+    }
+   ]
+  },
+  {
+   "doc": "exeter-excellence-undergraduate-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học và nhận thư mời nhập học (offer)",
+     "en": "Course application and offer",
+     "quote": "an eligible course application and offer"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng riêng theo quy trình của trường",
+     "en": "Separate scholarship application",
+     "quote": "a separate scholarship application through the University process"
+    }
+   ],
+   "incomplete": {
+    "quote": "The exact supporting-document checklist and deadline: not specified on the linked overview."
+   }
+  },
+  {
+   "doc": "exeter-undergraduate-scholarship-vietnam-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "info",
+     "vi": "Không cần nộp đơn học bổng riêng",
+     "en": "No separate scholarship application",
+     "quote": "does not require a separate scholarship application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học đại học",
+     "en": "Undergraduate course application",
+     "quote": "submit an undergraduate course application"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Nhận thư mời nhập học hợp lệ (offer)",
+     "en": "Receive an eligible offer",
+     "quote": "receive an eligible offer"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Giấy tờ khác theo yêu cầu tuyển sinh của khóa học",
+     "en": "Other documents per course admission requirements",
+     "quote": "Other documents follow the course admission requirements"
+    }
+   ]
+  },
+  {
+   "doc": "future-vpbanker-scholarship-2026",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp đơn trực tuyến",
+     "en": "Online application",
+     "quote": "requires an online application"
+    }
+   ],
+   "incomplete": {
+    "quote": "The official page does not provide a complete supporting-document list"
+   }
+  },
+  {
+   "doc": "kle-companion-scholarship-2026",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Đơn đăng ký",
+     "en": "Application form",
+     "quote": "an application form"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Thông tin về bản thân, kinh nghiệm và mục tiêu",
+     "en": "Information about your profile, experience and goals",
+     "quote": "information about the applicant's profile, experience and goals"
+    }
+   ],
+   "incomplete": {
+    "quote": "A complete supporting-document checklist: not specified."
+   }
+  },
+  {
+   "doc": "leeds-undergraduate-international-excellence-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học tại Leeds và nhận offer",
+     "en": "Leeds course application and offer",
+     "quote": "an eligible University of Leeds course application/offer"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng trực tuyến",
+     "en": "Online scholarship application",
+     "quote": "an online scholarship application"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Học bạ, bảng điểm",
+     "en": "Academic records",
+     "quote": "Academic records"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Minh chứng hoạt động ngoại khóa",
+     "en": "Evidence of extracurricular activities",
+     "quote": "evidence of extracurricular activities"
+    }
+   ]
+  },
+  {
+   "doc": "lester-b-pearson-international-scholarship",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Được trường THPT đề cử",
+     "en": "School nomination",
+     "quote": "a school nomination"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp hồ sơ tuyển sinh đại học vào University of Toronto",
+     "en": "Undergraduate admission application to the University of Toronto",
+     "quote": "an undergraduate admission application to the University of Toronto"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Nộp đơn học bổng Pearson riêng",
+     "en": "Separate Pearson Scholarship application",
+     "quote": "a separate Pearson Scholarship application"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Học bạ và tài liệu khác theo hướng dẫn chính thức",
+     "en": "Academic records and other materials per official instructions",
+     "quote": "Supporting academic records and other materials must follow the official application instructions"
+    }
+   ]
+  },
+  {
+   "doc": "manchester-global-futures-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học và nhận offer",
+     "en": "Course application and offer",
+     "quote": "an eligible course application and offer"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng trực tuyến (trường gửi cho người đã có offer)",
+     "en": "Online scholarship application sent to offer-holders",
+     "quote": "the online scholarship application provided to eligible offer-holders"
+    }
+   ],
+   "incomplete": {
+    "quote": "Additional supporting documents depend on the country and award route; not specified on the main overview."
+   }
+  },
+  {
+   "doc": "reach-oxford-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ đại học Oxford qua UCAS",
+     "en": "Oxford undergraduate application through UCAS",
+     "quote": "an Oxford undergraduate application through UCAS"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nhận thư mời nhập học (offer)",
+     "en": "Offer of admission",
+     "quote": "an offer of admission"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Nộp đơn học bổng riêng khi mẫu đơn 2027 được công bố",
+     "en": "Separate scholarship application when the 2027 form opens",
+     "quote": "submit the separate scholarship application when the 2027 form becomes available"
+    },
+    {
+     "id": "m4",
+     "type": "task",
+     "vi": "Thông tin về hoàn cảnh tài chính và tác động cá nhân",
+     "en": "Information about financial need and personal impact",
+     "quote": "information about financial need and personal impact"
+    }
+   ]
+  },
+  {
+   "doc": "reading-global-sustainability-leaders-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ đại học",
+     "en": "Undergraduate application",
+     "quote": "requires an undergraduate application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Hồ sơ học bổng theo quy trình của University of Reading",
+     "en": "Scholarship application materials through Reading's process",
+     "quote": "the relevant scholarship application materials through the University of Reading process"
+    }
+   ],
+   "incomplete": {
+    "quote": "A complete list of supporting documents: not specified on the linked overview."
+   }
+  },
+  {
+   "doc": "reading-undergraduate-excellence-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ qua cổng ứng viên của University of Reading",
+     "en": "Application through the Reading applicant portal",
+     "quote": "an application through the University of Reading applicant portal"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Có hồ sơ khóa học hợp lệ và offer",
+     "en": "Eligible course application and academic offer",
+     "quote": "an eligible course application and academic offer"
+    }
+   ],
+   "incomplete": {
+    "quote": "Additional supporting documents: not specified."
+   }
+  },
+  {
+   "doc": "sheffield-international-undergraduate-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học đại học và nhận offer",
+     "en": "Undergraduate course application and offer",
+     "quote": "an eligible undergraduate course application and offer"
+    }
+   ],
+   "incomplete": {
+    "quote": "does not specify a complete scholarship document checklist"
+   }
+  },
+  {
+   "doc": "st-andrews-international-undergraduate-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp hồ sơ đại học vào University of St Andrews",
+     "en": "Undergraduate application to St Andrews",
+     "quote": "an undergraduate application to the University of St Andrews"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp đơn học bổng quốc tế",
+     "en": "International scholarship application",
+     "quote": "the relevant international scholarship application"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Thông tin và minh chứng về hoàn cảnh tài chính",
+     "en": "Information and evidence of financial need",
+     "quote": "information and evidence of financial need"
+    }
+   ]
+  },
+  {
+   "doc": "stirling-international-undergraduate-scholarship",
+   "items": [
+    {
+     "id": "m1",
+     "type": "info",
+     "vi": "Không cần nộp đơn học bổng riêng",
+     "en": "No separate scholarship application",
+     "quote": "does not require a separate scholarship application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học đại học và nhận offer",
+     "en": "Undergraduate course application and offer",
+     "quote": "an eligible undergraduate course application and offer"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Giấy tờ khác theo yêu cầu tuyển sinh của khóa học",
+     "en": "Other documents per course admission requirements",
+     "quote": "Additional documents follow the course admission requirements"
+    }
+   ]
+  },
+  {
+   "doc": "swansea-international-excellence-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Mẫu đơn học bổng",
+     "en": "Scholarship application form",
+     "quote": "the scholarship application form"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Bảng điểm",
+     "en": "Academic transcripts",
+     "quote": "academic transcripts"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Xác nhận điểm trung bình từ trường cũ (nếu bảng điểm không ghi)",
+     "en": "Confirmation of average/GPA from your previous institution if not on the transcript",
+     "quote": "may need to provide confirmation from their previous institution"
+    }
+   ],
+   "incomplete": {
+    "quote": "Other documents depend on the application route."
+   }
+  },
+  {
+   "doc": "taiwanicdf-international-higher-education-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "task",
+     "vi": "Nộp đơn trực tuyến",
+     "en": "Online application",
+     "quote": "requires an online application"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Giấy tờ học tập, thư giới thiệu và giấy tờ tùy thân",
+     "en": "Academic, recommendation and identity documents",
+     "quote": "the academic, recommendation and identity documents"
+    }
+   ],
+   "incomplete": {
+    "quote": "The full 2027 document checklist: not specified at the verification date."
+   }
+  },
+  {
+   "doc": "york-international-undergraduate-scholarship-2027",
+   "items": [
+    {
+     "id": "m1",
+     "type": "info",
+     "vi": "Xét tự động, không cần đơn học bổng riêng",
+     "en": "Automatically assessed; no separate application",
+     "quote": "no separate scholarship application is required"
+    },
+    {
+     "id": "m2",
+     "type": "task",
+     "vi": "Nộp hồ sơ khóa học đại học và nhận offer đúng hạn",
+     "en": "Undergraduate course application and offer by the stated date",
+     "quote": "an eligible undergraduate course application and offer by the stated date"
+    },
+    {
+     "id": "m3",
+     "type": "task",
+     "vi": "Giấy tờ khác theo quy trình tuyển sinh",
+     "en": "Other documents per the course admission process",
+     "quote": "Other documents follow the course admission process"
+    }
+   ]
+  }
+ ]
+}
