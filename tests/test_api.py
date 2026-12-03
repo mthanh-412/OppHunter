@@ -78,3 +78,58 @@ def test_thieu_file_gilroy_thi_trang_khong_goi_toi(api, tmp_path, monkeypatch):
     monkeypatch.setattr(api, "FONTS", tmp_path)
     html = api._page()
     assert "/fonts/svn-gilroy-" not in html and '"SVN Gilroy"' in html   # vẫn còn trong danh sách font, chỉ bỏ file
+
+
+def test_gioi_han_tan_suat_theo_ip_that(api, monkeypatch):
+    monkeypatch.setattr(api, "PER_MIN", 3)
+    c = TestClient(api.app)
+    codes = [c.post("/chat", json={"message": "Aalto?"}).status_code for _ in range(5)]
+    assert codes.count(200) == 3 and codes[-1] == 429
+
+
+def test_khong_tin_header_client_tu_gui_de_qua_mat_gioi_han(api, monkeypatch):
+    """True-Client-IP do client gửi (gói Cloudflare thường) không được tin: đổi nó không lách được giới hạn."""
+    monkeypatch.setattr(api, "PER_MIN", 3)
+    c = TestClient(api.app)
+    codes = [c.post("/chat", json={"message": "Aalto?"}, headers={"True-Client-IP": f"9.9.9.{i}"}).status_code
+             for i in range(5)]
+    assert 429 in codes   # vẫn bị chặn dù đổi IP giả mỗi lần
+
+
+def test_chi_tin_header_proxy_dat(api, monkeypatch):
+    monkeypatch.setattr(api, "TRUSTED_IP_HEADER", "cf-connecting-ip")
+    monkeypatch.setattr(api, "PER_MIN", 2)
+    c = TestClient(api.app)
+    # hai IP khác nhau do proxy đặt -> đếm riêng, không ai chạm trần
+    a = [c.post("/chat", json={"message": "Aalto?"}, headers={"CF-Connecting-IP": "1.1.1.1"}).status_code for _ in range(2)]
+    b = [c.post("/chat", json={"message": "Aalto?"}, headers={"CF-Connecting-IP": "2.2.2.2"}).status_code for _ in range(2)]
+    assert a == [200, 200] and b == [200, 200]
+    assert c.post("/chat", json={"message": "Aalto?"}, headers={"CF-Connecting-IP": "1.1.1.1"}).status_code == 429
+
+
+def test_tran_toan_he_thong_chan_dot_sach_quota(api, monkeypatch):
+    """Dù giả nhiều IP, trần toàn hệ thống/phút vẫn chặn trước khi chạm trần ngày."""
+    monkeypatch.setattr(api, "PER_MIN", 1000)
+    monkeypatch.setattr(api, "GLOBAL_PER_MIN", 5)
+    c = TestClient(api.app)
+    codes = [c.post("/chat", json={"message": "Aalto?"}, headers={"CF-Connecting-IP": f"3.3.3.{i}"}).status_code
+             for i in range(8)]
+    assert codes.count(200) == 5 and codes[-1] == 429
+
+
+def test_bo_nho_khong_phinh_vo_han(api, monkeypatch):
+    monkeypatch.setattr(api, "PER_MIN", 1000)
+    monkeypatch.setattr(api, "GLOBAL_PER_MIN", 100000)
+    monkeypatch.setattr(api, "MAX_TRACKED_IPS", 50)
+    c = TestClient(api.app)
+    for i in range(400):
+        c.post("/chat", json={"message": "Aalto?"}, headers={"CF-Connecting-IP": f"4.4.{i // 256}.{i % 256}"})
+    assert len(api._hits) <= 50   # số IP theo dõi bị giới hạn
+
+
+def test_endpoint_chay_bang_ma_cung_bi_gioi_han(api, monkeypatch):
+    monkeypatch.setattr(api, "LIGHT_PER_MIN", 3)
+    c = TestClient(api.app)
+    codes = [c.get("/scholarships").status_code for _ in range(5)]
+    assert codes.count(200) == 3 and codes[-1] == 429
+    assert c.post("/match", json={"profile": {"stage": "university", "year": 2}}).status_code == 429

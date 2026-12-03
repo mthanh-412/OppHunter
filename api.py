@@ -35,8 +35,15 @@ ORIGINS = [
     ).split(",")
     if o.strip()
 ]
-PER_MIN = int(os.getenv("RATE_PER_MIN", "6"))              # số câu hỏi / phút / người dùng
+PER_MIN = int(os.getenv("RATE_PER_MIN", "6"))              # số câu hỏi / phút / người dùng (gọi mô hình)
 DAILY_CAP = int(os.getenv("DAILY_CAP", "300"))             # tổng số câu hỏi / ngày (bảo vệ quota API key)
+GLOBAL_PER_MIN = int(os.getenv("GLOBAL_RATE_PER_MIN", "120"))  # trần toàn hệ thống / phút: chặn kẻ giả IP đốt sạch quota ngày
+LIGHT_PER_MIN = int(os.getenv("LIGHT_RATE_PER_MIN", "60"))     # trần cho endpoint chạy bằng mã (/match, /scholarships, /calendar.ics)
+MAX_TRACKED_IPS = int(os.getenv("MAX_TRACKED_IPS", "20000"))   # chặn phình bộ nhớ khi có nhiều IP (kể cả IP giả)
+# Header chứa IP thật do proxy phía trước đặt. Mặc định cf-connecting-ip: Cloudflare LUÔN tự đặt và ghi đè nó,
+# nên client không giả được. KHÔNG mặc định tin true-client-ip (chỉ có ở gói Cloudflare Enterprise; ở gói thường
+# Cloudflare không đặt cũng không xóa, nên client gửi header này là giả được và qua mặt giới hạn tần suất).
+TRUSTED_IP_HEADER = os.getenv("TRUSTED_IP_HEADER", "cf-connecting-ip").lower().strip()
 MAX_LEN = 500                                              # độ dài tối đa của câu hỏi
 
 LINK: dict[str, str] = {}
@@ -79,33 +86,62 @@ async def guard_requests(request: Request, call_next):
     return response
 
 
-_hits: dict[str, deque] = defaultdict(deque)
+_hits: dict[str, deque] = {}       # IP -> thời điểm các request gọi mô hình (cửa sổ 60s)
+_light: dict[str, deque] = {}      # IP -> thời điểm request vào endpoint chạy bằng mã
+_global: deque = deque()           # mọi request gọi mô hình, để áp trần toàn hệ thống
 _day = {"d": "", "n": 0}
 
 
-def _check_rate(ip: str) -> None:
-    now = time.time()
-    q = _hits[ip]
+def _prune(store: dict[str, deque]) -> None:
+    """Bỏ các deque rỗng và, nếu vượt trần, bỏ bớt IP cũ nhất. Chặn kẻ giả nhiều IP làm phình bộ nhớ."""
+    for ip in [ip for ip, q in store.items() if not q]:
+        del store[ip]
+    if len(store) > MAX_TRACKED_IPS:
+        for ip in sorted(store, key=lambda ip: store[ip][-1])[: len(store) - MAX_TRACKED_IPS]:
+            del store[ip]
+
+
+def _window(store: dict[str, deque], ip: str, limit: int, now: float, detail: str) -> None:
+    q = store.get(ip)
+    if q is None:
+        q = store[ip] = deque()
     while q and now - q[0] > 60:
         q.popleft()
-    if len(q) >= PER_MIN:
-        raise HTTPException(429, "rate limit")
+    if len(q) >= limit:
+        raise HTTPException(429, detail)
+    q.append(now)
+    _prune(store)
+
+
+def _check_rate(ip: str) -> None:
+    """Giới hạn cho /chat (có gọi mô hình): theo IP, trần toàn hệ thống/phút và trần theo ngày."""
+    now = time.time()
+    while _global and now - _global[0] > 60:
+        _global.popleft()
+    if len(_global) >= GLOBAL_PER_MIN:      # kể cả khi IP bị giả, trần này chặn đốt sạch quota ngày trong một đợt
+        raise HTTPException(429, "server busy")
+    _window(_hits, ip, PER_MIN, now, "rate limit")
     today = time.strftime("%Y-%m-%d")
     if _day["d"] != today:
         _day["d"], _day["n"] = today, 0
     if _day["n"] >= DAILY_CAP:
         raise HTTPException(429, "daily cap")
-    q.append(now)
+    _global.append(now)
     _day["n"] += 1
+
+
+def _check_light_rate(ip: str) -> None:
+    """Giới hạn nhẹ cho endpoint chạy bằng mã, không gọi mô hình (/match, /scholarships, /calendar.ics)."""
+    _window(_light, ip, LIGHT_PER_MIN, time.time(), "rate limit")
 
 
 def client_ip(request: Request) -> str:
     """IP thật của người dùng để giới hạn tần suất.
-    Render luôn đứng sau Cloudflare; Cloudflare tự đặt True-Client-IP / CF-Connecting-IP nên người dùng không giả được.
-    X-Forwarded-For thì KHÔNG dùng phần tử đầu khi có hai header trên: người dùng tự gửi được phần tử đó,
-    Render chỉ nối thêm IP vào cuối chứ không xóa. Chạy ở máy (không có Cloudflare) thì dùng địa chỉ kết nối."""
-    for h in ("true-client-ip", "cf-connecting-ip"):
-        v = request.headers.get(h, "").strip()
+    Chỉ tin header do proxy phía trước đặt (TRUSTED_IP_HEADER, mặc định cf-connecting-ip mà Cloudflare luôn ghi đè).
+    KHÔNG tin header client tự gửi như true-client-ip (gói Cloudflare thường) hay phần tử đầu của X-Forwarded-For,
+    vì giả được để qua mặt giới hạn tần suất. Chạy ở máy (không có proxy) thì dùng địa chỉ kết nối thật."""
+    if TRUSTED_IP_HEADER:
+        v = request.headers.get(TRUSTED_IP_HEADER, "").split(",")[0].strip()
         if v:
             return v
     return request.client.host if request.client else "?"
@@ -162,8 +198,9 @@ CATALOG = checklist.catalog(FACTS, checklist.load_checklists(kb, settings.checkl
 
 
 @app.get("/scholarships")
-def scholarships():
+def scholarships(request: Request):
     """Danh mục học bổng kèm checklist giấy tờ, cho phần Đang chuẩn bị trên giao diện. Dữ liệu tĩnh từ kho, không gọi mô hình."""
+    _check_light_rate(client_ip(request))
     return {"today": tools.today().isoformat(), "scholarships": CATALOG}
 
 
@@ -172,9 +209,10 @@ class MatchReq(BaseModel):
 
 
 @app.post("/match")
-def match_profile(r: MatchReq):
+def match_profile(r: MatchReq, request: Request):
     """Học bổng hợp với hồ sơ, cho mục "Thị thực của bạn" ở trang chủ. Chỉ chạy luật so khớp, không gọi mô hình,
     không lưu hồ sơ. Trả về cả học bổng cần kiểm tra thêm; bỏ học bổng không hợp và đã hết hạn."""
+    _check_light_rate(client_ip(request))
     p = matching.parse_profile(r.profile)
     if not p.get("stage"):
         return {"today": tools.today().isoformat(), "matches": []}
@@ -185,9 +223,10 @@ def match_profile(r: MatchReq):
 
 
 @app.get("/calendar.ics")
-def calendar(stage: str | None = None, year: str | None = None, field: str | None = None, funding: str | None = None,
-             level: str | None = None, lang: str = "vi", docs: str | None = None):
+def calendar(request: Request, stage: str | None = None, year: str | None = None, field: str | None = None,
+             funding: str | None = None, level: str | None = None, lang: str = "vi", docs: str | None = None):
     """Lịch đăng ký tự cập nhật. Chỉ nhận thông tin thô; GPA cố ý không có ở đây vì ứng dụng lịch lưu lại đường dẫn."""
+    _check_light_rate(client_ip(request))
     profile = matching.parse_profile({"stage": stage, "year": year, "field": field, "funding": funding})
     tracked = [d for d in (docs or "").split(",")[:30] if d in FACTS]   # chỉ nhận mã học bổng có thật
     ics = feed.calendar_feed(FACTS, CRITERIA, tools.today(), profile, level if level in tools.LEVELS else None,
