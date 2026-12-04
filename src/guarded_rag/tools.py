@@ -155,3 +155,37 @@ def make_ics(rows: list[Facts], on: date, remind_days: tuple[int, ...] = (7, 1))
         lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines) + "\r\n"
+
+
+# ── Cảnh báo lừa đảo: người dùng kể có người nhắn, gọi hoặc email đòi đóng tiền để được học bổng ──
+def _plain(text: str) -> str:
+    """Chữ thường, bỏ dấu tiếng Việt, để bắt được cả câu gõ không dấu."""
+    import unicodedata
+    t = unicodedata.normalize("NFD", text.lower()).replace("đ", "d")
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+
+
+_MONEY = re.compile(r"\b(?:pay|paying|paid|payment|fee|fees|transfer|deposit|send (?:them )?money|"
+                    r"phi|le phi|chuyen khoan|chuyen tien|nop tien|dong tien|dat coc|tien coc)\b")
+_CONTACT = re.compile(r"\b(?:message|messaged|text|texted|sms|email|e-mail|call|called|phone|whatsapp|zalo|facebook|"
+                      r"someone|somebody|agent|asked me|asking me|told me|"
+                      r"tin nhan|nhan tin|goi dien|cuoc goi|nguoi la|co nguoi|ai do|moi gioi|bao minh|bao toi|bao em|"
+                      r"(?:yeu cau|doi) (?:minh|toi|em|chuyen|dong|nop))\b")
+
+
+def fee_request(question: str) -> bool:
+    """Câu hỏi kể việc bị một người, tin nhắn hay cuộc gọi đòi đóng tiền (phí, chuyển khoản, đặt cọc)."""
+    t = _plain(question)
+    return bool(_MONEY.search(t) and _CONTACT.search(t))
+
+
+def scam_note(vi: bool) -> str:
+    return ("Lưu ý: Tin nhắn, email hay cuộc gọi đòi chuyển tiền để được xét hoặc giữ học bổng có thể là lừa đảo. "
+            "Đừng chuyển khoản theo tin nhắn và đừng gửi mật khẩu hay mã OTP. Nếu trường có thu phí, chỉ nộp trên "
+            "cổng tuyển sinh của trường; hãy tự liên hệ trường qua địa chỉ trên trang chính thức để xác minh."
+            if vi else
+            "Note: A message, email or call asking you to pay money to be considered for or to keep a scholarship may "
+            "be a scam. Do not transfer money from such a message and never share passwords or OTP codes. If the "
+            "university charges a fee, pay it only on its own application portal; contact the university through its "
+            "official website to check.")
+

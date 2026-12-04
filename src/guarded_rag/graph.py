@@ -445,14 +445,24 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         if status == "out_of_scope":
             # luôn dùng câu từ chối cố định: bản nháp bị coi là "không tìm thấy" không được đưa chi tiết nào khác tới người dùng
             text = refusals(state)["out_of_scope"]
-        notes = [n for n in state.get("tool_notes", []) if n]
-        if notes and status != "out_of_scope":
+        notes = [n for n in state.get("tool_notes", []) if n] if status != "out_of_scope" else []
+        text, scam = _with_scam_note(state, text)
+        if notes:
             text = text.rstrip() + "\n\n" + "\n".join(notes)
-        return {"answer": state["pii"].restore(text), "status": status, "trace": ev("finalize", status=status)}
+        return {"answer": state["pii"].restore(text), "status": status,
+                "trace": ev("finalize", status=status, scam_warning=scam)}
+
+    def _with_scam_note(state: State, text: str) -> tuple[str, bool]:
+        """Người dùng kể bị tin nhắn, cuộc gọi hay email đòi đóng tiền: luôn nhắc cảnh giác, kể cả khi kho không có
+        học bổng được hỏi. Lời nhắc là câu cố định, không lấy từ kho hay từ mô hình."""
+        if not tools.fee_request(state.get("masked") or state["question"]):
+            return text, False
+        return text.rstrip() + "\n\n" + tools.scam_note(bool(state.get("vi"))), True
 
     def refuse(state: State) -> State:
         status = "blocked" if state.get("blocked_by") else "out_of_scope"
-        return {"answer": refusals(state)[status], "status": status, "trace": ev("refuse", status=status)}
+        text, scam = (refusals(state)[status], False) if status == "blocked" else _with_scam_note(state, refusals(state)[status])
+        return {"answer": text, "status": status, "trace": ev("refuse", status=status, scam_warning=scam)}
 
     # ── routing ──────────────────────────────────────────────────────────────
     def after_guard(state: State) -> str:

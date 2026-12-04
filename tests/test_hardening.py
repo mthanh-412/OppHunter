@@ -66,3 +66,44 @@ def test_validator_bat_ten_mien_khong_co_https():
     assert any("domain" in i for i in validate("- Nộp phí tại scholarship-fees.com [c:a#1]", ev))
     assert validate("- Xem www.aalto.fi [c:a#1]", ev) == []
     assert validate("- Lester B. Pearson, St. Andrews, e.g. 2027-01-22 [c:a#1]", ev) == []
+
+
+@pytest.mark.parametrize("q", [
+    "I got a message asking me to pay a fee to apply for the Aalto scholarship. Should I pay it?",
+    "Someone emailed me to transfer a deposit to keep my Chevening place, is that normal?",
+    "Có người nhắn Zalo bảo mình chuyển khoản 500.000đ lệ phí để giữ suất học bổng Chevening, có nên chuyển không?",
+    "co nguoi goi dien doi dong tien dat coc hoc bong",
+])
+def test_nhan_ra_tin_nhan_doi_tien(q):
+    from guarded_rag.tools import fee_request
+    assert fee_request(q)
+
+
+@pytest.mark.parametrize("q", [
+    "Does the Aalto scholarship cover tuition fees?",
+    "Yêu cầu GPA và học phí của Aalto là gì?",
+    "Học phí có đổi không sau năm đầu?",
+    "What is the application fee for the University of Toronto?",
+    "Hạn nộp học bổng Chevening là khi nào?",
+])
+def test_khong_canh_bao_nham_cau_hoi_ve_hoc_phi(q):
+    from guarded_rag.tools import fee_request
+    assert not fee_request(q)
+
+
+def test_cau_tra_loi_kem_canh_bao_lua_dao():
+    from guarded_rag.config import Settings
+    from guarded_rag.graph import answer
+    from guarded_rag.kb import load_kb
+    from guarded_rag.llm import ScriptedLLM
+    s = Settings()
+    kb = load_kb(s.kb_dir)
+    r = answer("I got a message asking me to pay a fee to apply for the Aalto scholarship. Should I pay it?",
+               ScriptedLLM(), kb, s, use_llm_judge=False)
+    assert r.status == "answered" and "may be a scam" in r.answer and "fees@scholarship-office" not in r.answer
+    assert [t for t in r.trace if t["step"] == "finalize"][0]["scam_warning"] is True
+    vi = answer("Có người nhắn tin bảo mình chuyển khoản lệ phí để giữ học bổng Aalto, có nên chuyển không?",
+                ScriptedLLM(), kb, s, use_llm_judge=False, lang="vi")
+    assert "có thể là lừa đảo" in vi.answer
+    plain = answer("Hạn nộp học bổng Aalto là khi nào?", ScriptedLLM(), kb, s, use_llm_judge=False, lang="vi")
+    assert "lừa đảo" not in plain.answer
