@@ -56,10 +56,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(t, ensure_ascii=False))
         return 0
 
-    res = run_eval(llm, kb, s, use_llm_judge=not args.offline, judge_llm=llm if args.judge else None)
+    checkpoint = args.out.with_suffix(".partial.jsonl") if args.out else None
+    res = run_eval(llm, kb, s, use_llm_judge=not args.offline, judge_llm=llm if args.judge else None,
+                   checkpoint=checkpoint)
     print(json.dumps(res["summary"], indent=2))
     if args.out:
         args.out.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        checkpoint.unlink(missing_ok=True)
     return 0
 
 

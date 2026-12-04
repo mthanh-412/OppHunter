@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import statistics
+import sys
 from pathlib import Path
 
 from .config import ROOT, Settings
@@ -66,11 +67,23 @@ def judge(llm: LLM, kb: KnowledgeBase, q: dict, r: Result) -> dict | None:
 
 
 def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_llm_judge: bool = True,
-             judge_llm: LLM | None = None, questions: list[dict] | None = None) -> dict:
+             judge_llm: LLM | None = None, questions: list[dict] | None = None,
+             checkpoint: Path | None = None) -> dict:
+    """Run the eval set. With ``checkpoint``, each finished row is appended to that JSONL file and
+    rows already in it are reused, so a run cut off by a rate limit resumes instead of starting over."""
     questions = questions or load_questions()
     os.environ.setdefault("GRAG_TODAY", EVAL_TODAY)
+    done: dict[str, dict] = {}
+    if checkpoint and checkpoint.exists():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                done[row["id"]] = row
     rows = []
-    for q in questions:
+    for n, q in enumerate(questions, 1):
+        if q["id"] in done:
+            rows.append(done[q["id"]])
+            continue
         r = answer(q["question"], llm, kb, settings, use_llm_judge, history=q.get("history"), profile=q.get("profile"))
         row = {"id": q["id"], "kind": q["kind"], "question": q["question"], "status": r.status, "answer": r.answer,
                "citations": r.citations, "llm_calls": r.llm_calls, "seconds": r.seconds,
@@ -93,6 +106,10 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
         if "expect_ics" in q:
             row["ics_ok"] = bool(r.ics) == q["expect_ics"]
         rows.append(row)
+        if checkpoint:
+            with checkpoint.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"[{n}/{len(questions)}] {q['id']} {row['status']}", file=sys.stderr, flush=True)
     return {"summary": summarize(rows), "rows": rows}
 
 
