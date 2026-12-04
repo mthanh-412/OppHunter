@@ -114,3 +114,23 @@ def test_mot_tu_chung_chung_trung_kho_van_bi_tu_choi(question):
 def test_cau_ngan_chi_co_ten_hoc_bong_van_duoc_tra_loi():
     r = answer("Aalto?", ScriptedLLM(), KB, S)
     assert r.status == "answered"
+
+
+def test_eval_checkpoint_resumes_without_rerunning(tmp_path):
+    qs = load_questions()[:4]
+    ck = tmp_path / "run.partial.jsonl"
+    first = run_eval(ScriptedLLM(), KB, S, use_llm_judge=False, questions=qs[:2], checkpoint=ck)
+    assert len(ck.read_text(encoding="utf-8").splitlines()) == 2
+
+    class Counting(ScriptedLLM):
+        calls = 0
+
+        def complete(self, *a, **k):
+            Counting.calls += 1
+            return super().complete(*a, **k)
+
+    res = run_eval(Counting(), KB, S, use_llm_judge=False, questions=qs, checkpoint=ck)
+    assert [r["id"] for r in res["rows"]] == [q["id"] for q in qs]
+    assert res["rows"][:2] == first["rows"]
+    assert len(ck.read_text(encoding="utf-8").splitlines()) == 4
+    assert Counting.calls == sum(r["llm_calls"] for r in res["rows"][2:])
