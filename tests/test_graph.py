@@ -134,3 +134,28 @@ def test_eval_checkpoint_resumes_without_rerunning(tmp_path):
     assert res["rows"][:2] == first["rows"]
     assert len(ck.read_text(encoding="utf-8").splitlines()) == 4
     assert Counting.calls == sum(r["llm_calls"] for r in res["rows"][2:])
+
+
+def test_judge_biet_ngay_eval_va_ket_qua_cong_cu(monkeypatch):
+    """Judge phải thấy ngày eval, hồ sơ và kết quả công cụ, để không trừ điểm cảnh báo hết hạn hay file .ics đúng."""
+    from guarded_rag.eval import judge
+
+    class Rec(ScriptedLLM):
+        def __init__(self):
+            super().__init__()
+            self.prompts = []
+
+        def complete(self, system, user, **kw):
+            if system.startswith("TASK: judge\n"):
+                self.prompts.append(user)
+            return super().complete(system, user, **kw)
+
+    monkeypatch.setenv("GRAG_TODAY", "2026-12-01")
+    q = {"question": "Remind me about the deadline of the Reach Oxford Scholarship.", "profile": {"stage": "high_school"}}
+    r = answer(q["question"], ScriptedLLM(), KB, S, use_llm_judge=False)
+    rec = Rec()
+    out = judge(rec, KB, q, r)
+    p = rec.prompts[0]
+    assert "TODAY: 2026-12-01" in p and "high_school" in p
+    assert '"step": "deadline_tool"' in p and '"ics": true' in p
+    assert out and out["groundedness"] == 5
