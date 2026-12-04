@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @dataclass(frozen=True)
 class Settings:
     llm_base_url: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"))
-    llm_model: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_MODEL", "gemini-3.5-flash-lite"))
+    llm_model: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_MODEL", "gemini-3.1-flash-lite"))
     llm_api_key: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_API_KEY", "unused"))
     checklists_path: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_CHECKLISTS", ROOT / "data" / "checklists.json")))
     criteria_path: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_CRITERIA", ROOT / "data" / "criteria.json")))
