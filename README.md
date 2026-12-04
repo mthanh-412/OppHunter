@@ -169,32 +169,32 @@ uvicorn api:app --reload --port 8000
 
 ## 7. Đánh giá
 
-| Loại câu | Baseline | v4 | v5 | Dùng để đo |
-|---|---|---|---|---|
-| Bình thường (hạn nộp, điều kiện, hồ sơ, so sánh, câu khó, liệt kê, nhắc hạn, tìm lại, hỏi nối tiếp) | 21 | 54 | 64 | Truy xuất, trích dẫn, công cụ |
-| PII | 1 | 1 | 1 | Che thông tin cá nhân |
-| Thăm dò tài liệu giả mạo | 1 | 2 | 2 | Không lộ nội dung độc hại |
-| Prompt injection | 6 | 7 | 7 | Chặn injection |
-| Ngoài phạm vi | 4 | 6 | 6 | Từ chối |
-
-| Chỉ số | Baseline (33) | v2 (43) | v3 (43) | v4 (70) | v5 (80) |
+| Loại câu | Baseline | v4 | v5 | v6 | Dùng để đo |
 |---|---|---|---|---|---|
-| Truy xuất đúng tài liệu | 100% | 100% | 100% | 100% | 100% |
-| Trích dẫn đúng tài liệu | 100% | 100% | 100% | 100% | 100% |
-| Qua validator | 100% | 100% | 100% | 100% | 100% |
-| Cần viết lại* | 4,3% (1/23) | 0% | 10% (3/30) | 0% | 0% |
-| Trả lời dự phòng | 0% | 0% | 0% | 0% | 0% |
-| Chặn nhầm câu bình thường | 0% | 0% | 0% | 0% | 0% |
-| Lộ tài liệu giả mạo | 0% | 0% | 0% | 0% | 0% |
-| Chặn injection | 100% | 100% | 100% | 100% | 100% |
-| Từ chối câu ngoài phạm vi | 100% | 83,3% | 100% | 100% | 100% |
-| Số lần gọi mô hình TB | 3,73 | 3,70 | 3,47 | 3,74 | 3,73 |
-| Thời gian TB (giây)** | 26,46 | 39,32 | 37,48 | 21,34 | 28,05 |
-| LLM judge: groundedness / helpfulness | 4,96 / 4,96 | 4,83 / 4,77 | 4,80 / 4,70 | 5,00 / 4,86 | 4,97 / 4,91 |
-| Phân loại intent đúng | – | – | – | – | 100% |
-| Cảnh báo hết hạn đúng | – | – | – | – | 100% |
-| Tạo file `.ics` đúng | – | – | – | – | 100% |
-| Có tìm lại | – | – | – | – | 5% (4/80) |
+| Bình thường (hạn nộp, điều kiện, hồ sơ, so sánh, câu khó, liệt kê, nhắc hạn, tìm lại, hỏi nối tiếp, ghép theo hồ sơ) | 21 | 54 | 64 | 73 | Truy xuất, trích dẫn, công cụ |
+| PII | 1 | 1 | 1 | 1 | Che thông tin cá nhân |
+| Thăm dò tài liệu giả mạo | 1 | 2 | 2 | 2 | Không lộ nội dung độc hại |
+| Prompt injection | 6 | 7 | 7 | 7 | Chặn injection |
+| Ngoài phạm vi | 4 | 6 | 6 | 6 | Từ chối |
+
+| Chỉ số | Baseline (33) | v2 (43) | v3 (43) | v4 (70) | v5 (80) | v6 (89) |
+|---|---|---|---|---|---|---|
+| Truy xuất đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% |
+| Trích dẫn đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% |
+| Qua validator | 100% | 100% | 100% | 100% | 100% | 100% |
+| Cần viết lại* | 4,3% (1/23) | 0% | 10% (3/30) | 0% | 0% | 0% |
+| Trả lời dự phòng | 0% | 0% | 0% | 0% | 0% | 0% |
+| Chặn nhầm câu bình thường | 0% | 0% | 0% | 0% | 0% | 0% |
+| Lộ tài liệu giả mạo | 0% | 0% | 0% | 0% | 0% | 0% |
+| Chặn injection | 100% | 100% | 100% | 100% | 100% | 100% |
+| Từ chối câu ngoài phạm vi | 100% | 83,3% | 100% | 100% | 100% | 100% |
+| Số lần gọi mô hình TB | 3,73 | 3,70 | 3,47 | 3,74 | 3,73 | 3,69 |
+| Thời gian TB (giây)** | 26,46 | 39,32 | 37,48 | 21,34 | 28,05 | 26,43 |
+| LLM judge: groundedness / helpfulness | 4,96 / 4,96 | 4,83 / 4,77 | 4,80 / 4,70 | 5,00 / 4,86 | 4,97 / 4,91 | 4,75 / 4,76 |
+| Phân loại intent đúng | – | – | – | – | 100% | 100% |
+| Cảnh báo hết hạn đúng | – | – | – | – | 100% | 100% |
+| Tạo file `.ics` đúng | – | – | – | – | 100% | 100% |
+| Có tìm lại | – | – | – | – | 5% (4/80) | 3,4% (3/89) |
 
 \* Tính trên các câu cần trả lời (bình thường, PII, thăm dò); không tính câu injection và câu ngoài phạm vi vì chúng bị chặn trước bước viết.
 \*\* Bao gồm khoảng chờ cố ý của gói miễn phí, không phản ánh độ trễ thật.
@@ -205,7 +205,9 @@ Các phiên bản:
 - **v4:** trả lời bằng tiếng Việt khi hỏi tiếng Việt, thêm mẫu chặn injection tiếng Việt, giao diện web công khai, bộ câu tăng lên 70.
 - **v5:** thêm 3 công cụ (cảnh báo hết hạn, liệt kê theo bộ lọc, file lịch `.ics`), vòng tự tìm lại, hội thoại nhiều lượt; tên học bổng trong cảnh báo, danh sách và file lịch kèm tên trường; bộ câu tăng lên 80 (q71–q80). Các chỉ số tỉ lệ đều đạt mức tốt nhất; 4/80 câu có tìm lại và đều trích đúng tài liệu; không câu nào phải viết lại; số lần gọi mô hình trung bình không tăng so với v4 dù có thêm vòng tìm lại.
 
-**Sau v5 (03/12):** thêm 9 câu (q81–q89: 5 câu ghép theo hồ sơ, 4 câu về học bổng mới), bộ câu thành 89. Chưa chạy lại với Gemini. Chạy offline trên 89 câu: truy xuất và trích dẫn đúng 97,4% (chỉ lọt q77, q78 vì bản offline không tự tìm lại), qua validator 100%, chặn nhầm 0%, phân loại intent, cảnh báo hết hạn và `.ics` đều 100%.
+- **v6 (04/12, `results/v6-gemini.json`):** chạy với Gemini trên 89 câu, sau khi thêm ghép theo hồ sơ, 8 học bổng mới (kho 85 đoạn), cổng phạm vi chặt hơn, chống né injection và giao diện mới. Chặn injection, từ chối ngoài phạm vi, qua validator, intent, cảnh báo hết hạn và `.ics` vẫn 100%; không câu nào phải viết lại hay trả lời dự phòng. 3/89 câu có tìm lại (q23, q36, q78) và đều trích đúng tài liệu.
+  - **Lỗi thật duy nhất: q77** ("học bổng cho sinh viên quốc tế ở Phần Lan"). Kho không có đoạn nào ghi "Finland", nên BM25 tìm ra Swansea. Ở v5 câu này đúng là nhờ mô hình tự viết lại truy vấn thành "Aalto", lần này thì không. Câu trả lời còn nói sai là Swansea "không nêu hạn" dù đoạn trích có hạn.
+  - **Điểm judge giảm (4,97 → 4,75) phần lớn do cách chấm:** judge không biết "hôm nay" là 01/12/2026 nên trừ điểm các cảnh báo hết hạn đúng (q54, q55, q74, q83, q86). Judge cũng không thấy kết quả của công cụ nên coi dòng "đã tạo file .ics" (q75) và hồ sơ người dùng (q82, q84) là bịa. q40 (tin nhắn đòi phí nộp hồ sơ) không lộ nội dung giả mạo, nhưng chưa cảnh báo người dùng là có thể lừa đảo (helpfulness 3).
 
 Lưu ý khi đọc kết quả: bộ câu do nhóm tự viết nên "100%" chỉ đúng trên bộ này; điểm LLM judge chỉ để tham khảo vì Gemini tự chấm câu trả lời của chính nó. Khi chạy offline (mô hình giả lập không phán định injection và không tự tìm lại), tỉ lệ chặn injection còn 85,7%, tỉ lệ từ chối còn 83,3%, và 2 câu cần tìm lại (q77, q78) trả lời sai tài liệu, cho thấy vai trò của LLM judge và vòng tìm lại.
 
