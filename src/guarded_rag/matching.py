@@ -292,7 +292,7 @@ def describe_profile(p: dict, vi: bool) -> str:
         stage = {"high_school": "học sinh THPT", "university": "sinh viên đại học", "graduated": "đã tốt nghiệp đại học"}.get(p.get("stage"), "chưa rõ bậc học")
         parts = [stage + (f" năm {p['year']}" if p.get("year") else "")]
         if p.get("field"):
-            parts.append("ngành " + FIELD_VI[p["field"]])
+            parts.append(FIELD_VI[p["field"]] if p["field"] == "other" else "ngành " + FIELD_VI[p["field"]])
         if p.get("gpa") is not None:
             parts.append(f"GPA {p['gpa']:g}/{p['gpa_scale']}")
         if p.get("funding"):
