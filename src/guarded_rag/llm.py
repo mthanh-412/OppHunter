@@ -131,7 +131,7 @@ class ScriptedLLM:
             match = re.search(r"phù hợp|đủ điều kiện|gợi ý học bổng|xin được|am i eligible|suit me|can i (apply|get)|for me\b|với tôi|cho tôi|cho mình|với mình", low)
             intent = ("match" if match else
                       "remind" if re.search(r"remind|calendar|nhắc|lịch", low) else
-                      "list" if re.search(r"\blist\b|which scholarships|liệt kê|những học bổng nào", low) else
+                      "list" if re.search(r"\blist\b|which scholarships|liệt kê|những học bổng nào|học bổng [\w ]{0,20}nào còn hạn", low) else
                       "compare" if re.search(r"\bcompare\b|so sánh", low) else "lookup")
             level = ("postgraduate" if re.search(r"master|postgraduate|thạc sĩ|sau đại học", low) else
                      "undergraduate" if re.search(r"undergraduate|bachelor|đại học", low) else None)
@@ -139,7 +139,7 @@ class ScriptedLLM:
             audience = ("vietnam" if re.search(r"(?:đang học|studying) (?:tại|ở|in) (?:việt nam|vietnam)", low) else
                         "abroad" if re.search(r"du học|study abroad", low) else None)
             funding = ("full" if re.search(r"học bổng toàn phần|full scholarships?|fully funded", low) else
-                       "tuition" if re.search(r"miễn (?:toàn bộ )?học phí|tuition waiver", low) else None)
+                       "tuition" if re.search(r"miễn (?:toàn bộ )?học phí|tuition waiver|waive (?:full )?tuition", low) else None)
             return json.dumps({"intent": intent, "question": q, "sub_questions": parts[:3] or [q], "level": level,
                                "deadline_before": before.group(1) if before else None, "deadline_after": None, "audience": audience, "funding": funding,
                                "profile": _scripted_profile(low) if intent == "match" else None})
