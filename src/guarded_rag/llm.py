@@ -90,7 +90,9 @@ def _scripted_profile(low: str) -> dict:
         p["gpa"], p["gpa_scale"] = float(g.group(1).replace(",", ".")), int(g.group(2))
     if re.search(r"tự túc|self[- ]funded", low):
         p["funding"] = "self"
-    if re.search(r"toàn phần|full scholarship|fully funded|full funding", low):
+    if re.search(r"(?:đã )?có tài trợ toàn phần|fully sponsored", low):
+        p["funding"] = "full"
+    elif re.search(r"toàn phần|full scholarship|fully funded|full funding", low):
         p["need"] = "full"
     elif re.search(r"miễn (?:toàn bộ )?học phí|full tuition|tuition waiver", low):
         p["need"] = "tuition"
@@ -134,8 +136,12 @@ class ScriptedLLM:
             level = ("postgraduate" if re.search(r"master|postgraduate|thạc sĩ|sau đại học", low) else
                      "undergraduate" if re.search(r"undergraduate|bachelor|đại học", low) else None)
             before = re.search(r"(?:before|trước)\s+(\d{4}-\d{2}-\d{2})", low)
+            audience = ("vietnam" if re.search(r"(?:đang học|studying) (?:tại|ở|in) (?:việt nam|vietnam)", low) else
+                        "abroad" if re.search(r"du học|study abroad", low) else None)
+            funding = ("full" if re.search(r"học bổng toàn phần|full scholarships?|fully funded", low) else
+                       "tuition" if re.search(r"miễn (?:toàn bộ )?học phí|tuition waiver", low) else None)
             return json.dumps({"intent": intent, "question": q, "sub_questions": parts[:3] or [q], "level": level,
-                               "deadline_before": before.group(1) if before else None, "deadline_after": None,
+                               "deadline_before": before.group(1) if before else None, "deadline_after": None, "audience": audience, "funding": funding,
                                "profile": _scripted_profile(low) if intent == "match" else None})
         if task == "notes":
             notes = []

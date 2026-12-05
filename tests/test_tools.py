@@ -127,3 +127,44 @@ def test_liet_ke_tat_ca_chia_nhom_va_qua_validator(kb):
     for block in body.split("\n\n"):
         days = [l.split("hạn nộp ")[1][:10] for l in block.splitlines() if "hạn nộp " in l]
         assert days == sorted(days)
+
+
+# ── lọc danh sách theo nhóm và mức tài trợ ───────────────────────────────────
+def test_liet_ke_hoc_bong_toan_phan_con_han(kb):
+    r = answer("Liệt kê các học bổng toàn phần còn hạn nộp", ScriptedLLM(), kb, use_llm_judge=False)
+    plan = next(t for t in r.trace if t["step"] == "plan")
+    assert plan["filters"]["funding"] == "full" and r.status == "answered"
+    docs = {c.split("#")[0] for c in r.citations}
+    assert "reach-oxford-scholarship-2027" in docs and "york-international-undergraduate-scholarship-2027" not in docs
+    assert "một phần" not in r.answer
+
+
+def test_mien_hoc_phi_gom_ca_toan_phan(kb):
+    r = answer("Liệt kê học bổng miễn học phí còn hạn", ScriptedLLM(), kb, use_llm_judge=False)
+    docs = {c.split("#")[0] for c in r.citations}
+    assert "aalto-university-excellence-scholarship-2027" in docs and "reach-oxford-scholarship-2027" in docs
+    assert "bristol-think-big-scholarship-2027" not in docs
+
+
+def test_nhom_dang_hoc_o_viet_nam_het_han_thi_neu_ten_de_theo_doi(kb):
+    r = answer("Liệt kê học bổng cho sinh viên đang học ở Việt Nam", ScriptedLLM(), kb, use_llm_judge=False)
+    plan = next(t for t in r.trace if t["step"] == "plan")
+    assert plan["filters"]["audience"] == "vietnam"
+    assert r.status == "no_match" and "đã hết hạn đợt này" in r.answer and "Panasonic" in r.answer
+    assert "Aalto" not in r.answer
+
+
+def test_bo_loc_sai_dinh_dang_bi_bo_qua(kb, monkeypatch):
+    import json as _json
+    llm = ScriptedLLM()
+    real = llm.complete
+
+    def fake(system, user):
+        out = real(system, user)
+        if system.startswith("TASK: plan"):
+            d = _json.loads(out); d["audience"] = "mars"; d["funding"] = "everything"; return _json.dumps(d)
+        return out
+    llm.complete = fake
+    r = answer("Liệt kê các học bổng còn hạn nộp", llm, kb, use_llm_judge=False)
+    plan = next(t for t in r.trace if t["step"] == "plan")
+    assert plan["filters"]["audience"] is None and plan["filters"]["funding"] is None and r.status == "answered"
