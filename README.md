@@ -14,7 +14,7 @@
 | **Agent điều phối** | Đồ thị LangGraph 15 nút: kiểm tra đầu vào → lập kế hoạch (phân loại intent, hiểu câu nối tiếp) → worker song song → kiểm tra phạm vi → **tự tìm lại khi thiếu bằng chứng** → soạn → kiểm tra và tự sửa → **mô hình thứ hai kiểm chứng từng ý** → kiểm tra hạn nộp → trả lời hoặc dự phòng. 4 công cụ chạy bằng mã: cảnh báo học bổng hết hạn, lọc học bổng theo hạn nộp/bậc học, tạo file lịch `.ics`, ghép học bổng theo hồ sơ | `graph.py`, `tools.py`, `matching.py`, `history.py` |
 | **Tầng RAG** | 28 học bổng dạng markdown, tìm bằng BM25, bắt buộc trích dẫn `[c:mã-tài-liệu#số]` | `kb.py`, `retrieval.py`, `data/kb/` |
 | **Observability** | Langfuse ghi nội dung, token, độ trễ của mọi lần gọi mô hình; `grag ask --trace` xem từng bước; giao diện web có khung "các bước agent đã làm" | `llm.py`, `cli.py`, `activity.py` |
-| **Evals** | 89 câu, 5 loại; 6 lần chạy với mô hình thật (baseline → v6, v6 chạy đủ 89 câu); CI chạy test và eval offline mỗi lần push | `eval.py`, `data/eval/`, `results/`, `tests/` |
+| **Evals** | 95 câu, 5 loại (q90–q95 đo mức tài trợ, phân nhóm và bước kiểm chứng); 6 lần chạy với mô hình thật (baseline → v6, v6 chạy đủ 89 câu); CI chạy test và eval offline mỗi lần push | `eval.py`, `data/eval/`, `results/`, `tests/` |
 | **Guardrails** | Che PII; chuẩn hóa văn bản chống né mẫu (ký tự vô hình, chữ giả Latin, chữ bị tách, leet); chặn injection (mẫu EN/VI + LLM judge); lọc lịch sử hội thoại do trình duyệt gửi lên; cách ly tài liệu độc hại; validator trích dẫn, link, email, tên miền, ngày, số; ngân sách gọi mô hình; giới hạn tần suất, kích thước request và header bảo mật ở API | `guards/`, `history.py`, `validators.py`, `api.py` |
 
 ## 2. Kiến trúc
@@ -163,6 +163,7 @@ uvicorn api:app --reload --port 8000
 | `LIGHT_RATE_PER_MIN` | `60` | Số request / phút / IP cho `/match`, `/scholarships`, `/calendar.ics` |
 | `MAX_TRACKED_IPS` | `20000` | Số IP tối đa giữ trong bộ đếm, chặn phình bộ nhớ |
 | `GRAG_VERIFY_MODEL` | `gemini-3.5-flash-lite` | Mô hình thứ hai kiểm chứng câu trả lời (nên khác `GRAG_LLM_MODEL`; mỗi mô hình Gemini có hạn mức riêng). `GRAG_VERIFY=0` để tắt bước kiểm chứng |
+| `GRAG_JUDGE_MODEL` | (mô hình viết) | Mô hình chấm điểm khi chạy `grag eval --judge`; nên khác mô hình viết để mô hình không tự chấm câu của mình |
 | `TRUSTED_IP_HEADER` | `cf-connecting-ip` | Header chứa IP thật do proxy đặt (Render đứng sau Cloudflare); để trống thì dùng địa chỉ kết nối |
 | `GRAG_TODAY` | (ngày thật, giờ VN) | Cố định "hôm nay" để thử cảnh báo hết hạn |
 
@@ -238,7 +239,7 @@ OppHunter/
 ├── data/kb/              # 29 file học bổng (.md)
 ├── data/criteria.json    # điều kiện có cấu trúc để ghép theo hồ sơ
 ├── data/checklists.json  # checklist giấy tờ
-├── data/eval/questions.jsonl   # 89 câu
+├── data/eval/questions.jsonl   # 95 câu
 ├── results/              # baseline, v2, v3, v4, v5, v6
 ├── static/fonts/         # font tự host (CSP chỉ cho tải từ chính máy chủ)
 └── tests/                # 161 test
@@ -252,4 +253,4 @@ OppHunter/
 - Câu trộn phần hợp lệ với lệnh độc hại bị chặn cả câu.
 - Kho nhỏ, cập nhật thủ công; chưa che họ tên; trace Langfuse chưa gom theo câu hỏi.
 - Ghép theo hồ sơ chỉ là sơ bộ: chỉ xét điều kiện ghi trong kho (bậc học, năm học, ngành, GPA, tài chính), không xét ngoại ngữ hay khả năng trúng tuyển, và không kết luận chắc chắn sinh viên đủ điều kiện.
-- Gói miễn phí của Gemini giới hạn số lần gọi mỗi ngày cho từng mô hình; chạy eval đủ 89 câu có thể dùng hết hạn mức của ngày. **Luôn kiểm tra lại trang chính thức trước khi nộp hồ sơ.**
+- Gói miễn phí của Gemini giới hạn số lần gọi mỗi ngày cho từng mô hình; chạy eval đủ bộ câu hỏi có thể dùng hết hạn mức của ngày. **Luôn kiểm tra lại trang chính thức trước khi nộp hồ sơ.**

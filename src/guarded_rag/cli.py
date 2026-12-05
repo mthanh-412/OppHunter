@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -29,6 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--ics", type=Path, help="save the deadline calendar here when the question asks for a reminder")
     e = sub.add_parser("eval", help="run the evaluation set")
     e.add_argument("--judge", action="store_true", help="also score answers with an LLM judge")
+    e.add_argument("--judge-model", default=os.environ.get("GRAG_JUDGE_MODEL"),
+                   help="model for the judge (default: GRAG_JUDGE_MODEL, else the answering model); a different model "
+                        "avoids a model grading its own answers and uses its own free-tier quota")
     e.add_argument("--out", type=Path, help="write full results JSON here")
     sub.add_parser("kb", help="show indexed and quarantined chunks")
     for sp in (a, e):
@@ -57,7 +61,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     checkpoint = args.out.with_suffix(".partial.jsonl") if args.out else None
-    res = run_eval(llm, kb, s, use_llm_judge=not args.offline, judge_llm=llm if args.judge else None,
+    judge_llm = None
+    if args.judge:
+        judge_llm = (OpenAICompatLLM(s.llm_base_url, args.judge_model, s.llm_api_key)
+                     if args.judge_model and not args.offline and args.judge_model != s.llm_model else llm)
+    res = run_eval(llm, kb, s, use_llm_judge=not args.offline, judge_llm=judge_llm,
                    checkpoint=checkpoint)
     print(json.dumps(res["summary"], indent=2))
     if args.out:

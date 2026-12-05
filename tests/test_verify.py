@@ -106,3 +106,65 @@ def test_chon_mo_hinh_kiem_chung(monkeypatch):
 def test_answer_mac_dinh_co_buoc_kiem_chung(kb):
     r = answer(Q, ScriptedLLM(), kb, use_llm_judge=False)
     assert any(t["step"] == "verify" for t in r.trace) and r.status == "answered"
+
+
+class Reciter(Checker):
+    """Báo ý 1 đúng nhưng trích nhầm đoạn, đưa id đoạn đúng."""
+
+    def __init__(self, cite):
+        super().__init__()
+        self.cite = cite
+
+    def complete(self, system, user):
+        self.calls += 1
+        self.seen.append((system, user))
+        return json.dumps({"unsupported": [{"n": 1, "cite": self.cite}]})
+
+
+def test_y_dung_nhung_trich_nham_doan_thi_sua_trich_dan(kb):
+    # câu trả lời giả lập: ý 1 trích chevening#3 (có ngày 2027-07-08), ý 2 trích chevening#1
+    full, _ = run(kb, Q, Checker())
+    assert "[c:chevening-scholarships-2027#3]" in full["answer"].splitlines()[0]
+    c = Reciter("chevening-scholarships-2027#3")
+    out, _ = run(kb, Q, c)
+    assert '<source id="chevening-scholarships-2027#2">' in c.seen[0][1]   # đoạn khác của cùng học bổng cũng được đưa vào
+    v = step(out, "verify")[0]
+    assert v["recited"] == 1 and v["removed"] == 0 and out["status"] == "answered"
+
+
+def test_sua_trich_dan_khong_qua_validator_thi_bo_y(kb):
+    # chevening#2 không có ngày 2027-07-08 nên trích dẫn mới không qua validator: ý bị bỏ, không giữ trích dẫn sai
+    out, _ = run(kb, Q, Reciter("chevening-scholarships-2027#2"))
+    v = step(out, "verify")[0]
+    assert v["removed"] == 1 and v["recited"] == 0 and "2027-07-08" not in out["answer"]
+
+
+def test_trich_dan_la_bi_coi_nhu_khong_co_can_cu(kb):
+    out, _ = run(kb, Q, Reciter("khong-co#9"))
+    assert step(out, "verify")[0]["removed"] == 1
+
+
+class NotStated(Checker):
+    def complete(self, system, user):
+        self.calls += 1
+        self.seen.append((system, user))
+        if self.calls == 1 and self.bad == ["junk"]:
+            return "not json at all"
+        return json.dumps({"unsupported": [{"n": 1, "cite": "chevening-scholarships-2027#1"}]})
+
+
+def test_y_chua_duoc_neu_ma_nguon_khac_co_thi_bo_y_khong_sua_trich_dan(kb, monkeypatch):
+    import guarded_rag.graph as g
+    out, _ = run(kb, Q, Checker())
+    line = out["answer"].splitlines()[0]
+    assert not g.NOT_STATED.search(line)
+    assert g.NOT_STATED.search("Thông tin về mức tài trợ chưa được nêu trong cơ sở dữ liệu. [c:x#3]")
+    assert g.NOT_STATED.search("The deadline is not stated in the knowledge base. [c:x#3]")
+
+
+def test_tra_loi_khong_phai_json_thi_hoi_lai_mot_lan(kb):
+    c = NotStated(bad=["junk"])
+    out, llm = run(kb, Q, c)
+    v = step(out, "verify")[0]
+    assert c.calls == 2 and v["calls"] == 2 and "error" not in v
+    assert llm.calls == sum(t.get("calls", 0) for t in out["trace"])

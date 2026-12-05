@@ -57,7 +57,7 @@ def agent_activity(r: Result, kb: KnowledgeBase | None = None) -> dict:
                 steps.append({"step": name, "expired": len(t["expired"]), "ics": t["ics"]})
         elif name == "verify":
             steps.append({"step": name, "model": t.get("model", ""), "claims": t.get("claims", 0), "removed": t.get("removed", 0),
-                          "skipped": bool(t.get("skipped")), "error": bool(t.get("error")), "calls": calls})
+                          "skipped": bool(t.get("skipped")), "error": t.get("error") or False, "calls": calls})
         elif name in ("write", "repair", "fallback"):
             steps.append({"step": name, "calls": calls})
         elif name in ("finalize", "refuse"):
