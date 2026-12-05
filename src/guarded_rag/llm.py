@@ -14,7 +14,7 @@ import os
 import time
 from typing import Protocol
 
-THINK = re.compile(r"<think>.*?</think>", re.S)
+THINK = re.compile(r"<(think|thought)>.*?</\1>", re.S)   # khối suy nghĩ của Qwen3 / Gemma
 
 
 class LLM(Protocol):
@@ -39,13 +39,13 @@ def extract_json(text: str) -> dict:
 
 
 class OpenAICompatLLM:
-    def __init__(self, base_url: str, model: str, api_key: str = "unused", timeout: float = 120.0):
+    def __init__(self, base_url: str, model: str, api_key: str = "unused", timeout: float = 120.0, max_retries: int = 6):
         if os.environ.get("LANGFUSE_PUBLIC_KEY"):
             from langfuse.openai import OpenAI
         else:
             from openai import OpenAI
 
-        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=6)
+        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=max_retries)
         self.model = model
         self.calls = 0
 
@@ -145,6 +145,8 @@ class ScriptedLLM:
             if self.sabotage_first_write and self._writes == 1:
                 return "Here is what I found.\n" + "\n".join(f"- {t}" for t, _ in notes)  # no citations
             return "\n".join(f"- {t} [c:{c}]" for t, c in notes) or "I could not find this in the scholarship database."
+        if task == "verify":
+            return json.dumps({"unsupported": []})
         if task == "rewrite":
             return json.dumps({"retry": False, "queries": []})
         if task == "judge_injection":
@@ -152,3 +154,12 @@ class ScriptedLLM:
         if task == "judge":
             return json.dumps({"groundedness": 5, "helpfulness": 5, "reason": "scripted"})
         return "{}"
+
+def make_verifier(llm, settings):
+    """Mô hình dùng cho bước kiểm chứng. Mặc định là một mô hình KHÁC mô hình viết câu trả lời (GRAG_VERIFY_MODEL),
+    để lỗi của mô hình viết không được chính nó bỏ qua. Bản giả lập offline tự kiểm chứng; GRAG_VERIFY=0 thì tắt."""
+    if not settings.verify:
+        return None
+    if isinstance(llm, ScriptedLLM) or getattr(llm, "model", None) == settings.verify_model:
+        return llm
+    return OpenAICompatLLM(settings.llm_base_url, settings.verify_model, settings.llm_api_key, timeout=30.0, max_retries=3)

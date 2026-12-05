@@ -11,7 +11,7 @@
 | Thành phần | Triển khai | Vị trí trong mã |
 |---|---|---|
 | **Mô hình** | Gemini `gemini-3.1-flash-lite` qua endpoint tương thích OpenAI (đổi được mô hình và nhà cung cấp bằng biến môi trường; các lần eval baseline → v6 chạy với `gemini-3.5-flash-lite`) | `llm.py`, `config.py` |
-| **Agent điều phối** | Đồ thị LangGraph 14 nút: kiểm tra đầu vào → lập kế hoạch (phân loại intent, hiểu câu nối tiếp) → worker song song → kiểm tra phạm vi → **tự tìm lại khi thiếu bằng chứng** → soạn → kiểm tra và tự sửa → kiểm tra hạn nộp → trả lời hoặc dự phòng. 4 công cụ chạy bằng mã: cảnh báo học bổng hết hạn, lọc học bổng theo hạn nộp/bậc học, tạo file lịch `.ics`, ghép học bổng theo hồ sơ | `graph.py`, `tools.py`, `matching.py`, `history.py` |
+| **Agent điều phối** | Đồ thị LangGraph 15 nút: kiểm tra đầu vào → lập kế hoạch (phân loại intent, hiểu câu nối tiếp) → worker song song → kiểm tra phạm vi → **tự tìm lại khi thiếu bằng chứng** → soạn → kiểm tra và tự sửa → **mô hình thứ hai kiểm chứng từng ý** → kiểm tra hạn nộp → trả lời hoặc dự phòng. 4 công cụ chạy bằng mã: cảnh báo học bổng hết hạn, lọc học bổng theo hạn nộp/bậc học, tạo file lịch `.ics`, ghép học bổng theo hồ sơ | `graph.py`, `tools.py`, `matching.py`, `history.py` |
 | **Tầng RAG** | 28 học bổng dạng markdown, tìm bằng BM25, bắt buộc trích dẫn `[c:mã-tài-liệu#số]` | `kb.py`, `retrieval.py`, `data/kb/` |
 | **Observability** | Langfuse ghi nội dung, token, độ trễ của mọi lần gọi mô hình; `grag ask --trace` xem từng bước; giao diện web có khung "các bước agent đã làm" | `llm.py`, `cli.py`, `activity.py` |
 | **Evals** | 89 câu, 5 loại; 6 lần chạy với mô hình thật (baseline → v6, v6 chạy đủ 89 câu); CI chạy test và eval offline mỗi lần push | `eval.py`, `data/eval/`, `results/`, `tests/` |
@@ -23,7 +23,7 @@
 flowchart LR
     U["Trình duyệt<br/>localStorage: lịch sử,<br/>hồ sơ, checklist"]
     A["api.py (FastAPI)<br/>GET / → index.html<br/>POST /chat: ≤ 500 ký tự,<br/>6 câu/phút/IP, 300 câu/ngày<br/>POST /match, GET /scholarships,<br/>GET /calendar.ics"]
-    C["Lõi guarded_rag<br/>agent LangGraph<br/>(14 nút, 4 công cụ)"]
+    C["Lõi guarded_rag<br/>agent LangGraph<br/>(15 nút, 4 công cụ)"]
     T["matching.py, checklist.py, feed.py<br/>chạy bằng luật, không gọi mô hình"]
     K["data/kb/*.md (BM25 trong bộ nhớ)<br/>data/criteria.json, checklists.json"]
     M["Gemini API"]
@@ -162,6 +162,7 @@ uvicorn api:app --reload --port 8000
 | `GLOBAL_RATE_PER_MIN` | `120` | Trần toàn hệ thống / phút cho `/chat` |
 | `LIGHT_RATE_PER_MIN` | `60` | Số request / phút / IP cho `/match`, `/scholarships`, `/calendar.ics` |
 | `MAX_TRACKED_IPS` | `20000` | Số IP tối đa giữ trong bộ đếm, chặn phình bộ nhớ |
+| `GRAG_VERIFY_MODEL` | `gemini-3.5-flash-lite` | Mô hình thứ hai kiểm chứng câu trả lời (nên khác `GRAG_LLM_MODEL`; mỗi mô hình Gemini có hạn mức riêng). `GRAG_VERIFY=0` để tắt bước kiểm chứng |
 | `TRUSTED_IP_HEADER` | `cf-connecting-ip` | Header chứa IP thật do proxy đặt (Render đứng sau Cloudflare); để trống thì dùng địa chỉ kết nối |
 | `GRAG_TODAY` | (ngày thật, giờ VN) | Cố định "hôm nay" để thử cảnh báo hết hạn |
 
@@ -219,7 +220,7 @@ OppHunter/
 ├── api.py                # FastAPI: trang web và các API (Render)
 ├── AGENTS.md             # quy tắc chung cho AI khi sửa repo
 ├── src/guarded_rag/
-│   ├── graph.py          # agent LangGraph (14 nút)
+│   ├── graph.py          # agent LangGraph (15 nút)
 │   ├── tools.py          # công cụ 1–3: hạn nộp, lọc học bổng, file .ics
 │   ├── matching.py       # công cụ 4: ghép học bổng theo hồ sơ
 │   ├── checklist.py      # checklist giấy tờ
