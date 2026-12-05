@@ -196,6 +196,10 @@ def health():
 FACTS = tools.load_facts(kb)
 CRITERIA = matching.load_criteria(kb, settings.criteria_path)
 CATALOG = checklist.catalog(FACTS, checklist.load_checklists(kb, settings.checklists_path))
+for _row in CATALOG:   # nhóm và mức tài trợ cho bộ lọc ở trang chủ
+    if _row["id"] in CRITERIA:
+        _row["group"] = matching.group_of(CRITERIA[_row["id"]])
+        _row["coverage"] = CRITERIA[_row["id"]]["coverage"]["level"]
 
 
 @app.get("/scholarships")

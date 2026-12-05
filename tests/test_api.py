@@ -142,3 +142,10 @@ def test_cau_hoi_chi_co_ky_tu_vo_hinh_bi_tu_choi(api):
         assert c.post("/chat", json={"message": msg}).status_code == 400, repr(msg)
         assert c.post("/chat/stream", json={"message": msg}).status_code == 400, repr(msg)
     assert c.post("/chat", json={"message": "​Aalto deadline?"}).status_code == 200
+
+
+def test_danh_muc_co_nhom_va_muc_tai_tro(api):
+    rows = TestClient(api.app).get("/scholarships").json()["scholarships"]
+    by = {x["id"]: x for x in rows}
+    assert by["chevening-scholarships-2027"]["group"] == "pg" and by["chevening-scholarships-2027"]["coverage"] == "full"
+    assert all(x["group"] in ("ug", "pg", "both", "vn") and x["coverage"] for x in rows)

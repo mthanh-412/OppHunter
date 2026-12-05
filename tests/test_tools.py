@@ -104,3 +104,26 @@ def test_expired_note_names_the_university(kb):
     r = answer("When is the application deadline for the Swansea International Excellence Scholarship?",
                ScriptedLLM(), kb, use_llm_judge=False)
     assert "Deadline passed for International Excellence Scholarship (January/March 2027 entry) (Swansea University)" in r.answer
+
+# ── phân nhóm học bổng (góp ý buổi demo 05/12) ──────────────────────────────
+def test_moi_hoc_bong_thuoc_dung_mot_nhom():
+    from guarded_rag import matching
+    from guarded_rag.config import ROOT
+    crit = matching.load_criteria(load_kb(Settings().kb_dir), ROOT / "data" / "criteria.json")
+    g = {d: matching.group_of(c) for d, c in crit.items()}
+    assert set(g.values()) == set(matching.GROUPS)
+    assert g["chevening-scholarships-2027"] == "pg" and g["reach-oxford-scholarship-2027"] == "ug"
+    assert g["aalto-university-excellence-scholarship-2027"] == "both" and g["panasonic-scholarship-vietnam-2026"] == "vn"
+
+
+def test_liet_ke_tat_ca_chia_nhom_va_qua_validator(kb):
+    r = answer("Liệt kê các học bổng còn hạn nộp", ScriptedLLM(), kb, use_llm_judge=False)
+    assert r.intent == "list" and r.status == "answered"      # trước đây danh sách dài quá 1.800 ký tự nên rơi vào dự phòng
+    assert "Du học bậc đại học:" in r.answer and "Du học sau đại học:" in r.answer
+    assert "mức tài trợ: toàn phần" in r.answer
+    body = r.answer.split("\n\n(")[0]
+    assert len(body) <= 1700
+    # trong mỗi nhóm vẫn sắp theo hạn nộp
+    for block in body.split("\n\n"):
+        days = [l.split("hạn nộp ")[1][:10] for l in block.splitlines() if "hạn nộp " in l]
+        assert days == sorted(days)
