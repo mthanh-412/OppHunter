@@ -119,6 +119,29 @@ def load_criteria(kb: KnowledgeBase, path: Path) -> dict[str, dict]:
     return out
 
 
+# ── phân nhóm (góp ý buổi demo 05/12: mỗi nhóm sinh viên có nhu cầu khác nhau) ──
+GROUPS = ("ug", "pg", "both", "vn")   # du học đại học / du học sau đại học / du học cả hai bậc / sinh viên đang học tại Việt Nam
+GROUP_TITLES = {
+    "ug": ("Du học bậc đại học:", "Study abroad, undergraduate:"),
+    "pg": ("Du học sau đại học:", "Study abroad, postgraduate:"),
+    "both": ("Du học, nhận cả đại học và sau đại học:", "Study abroad, undergraduate and postgraduate:"),
+    "vn": ("Dành cho sinh viên đang học tại Việt Nam:", "For students currently studying in Vietnam:"),
+}
+COVERAGE_LABELS = {"full": ("toàn phần", "full"), "tuition": ("miễn học phí", "full tuition waiver"),
+                   "partial": ("một phần", "partial"), "varies": ("tùy hồ sơ", "varies by applicant"),
+                   "cash": ("tiền thưởng", "cash award")}
+
+
+def group_of(c: dict) -> str:
+    """Nhóm suy ra từ các diện xét đã có trong criteria.json, không cần thêm dữ liệu."""
+    t = set(c["tracks"])
+    if "enrolled_vn" in t:
+        return "vn"
+    if {"undergraduate_entry", "postgraduate"} <= t:
+        return "both"
+    return "pg" if "postgraduate" in t else "ug"
+
+
 # ── so khớp ──────────────────────────────────────────────────────────────────
 def _track(track: str, cite: str, c: dict, p: dict) -> Rule:
     stage, year = p.get("stage"), p.get("year")

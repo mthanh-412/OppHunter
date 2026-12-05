@@ -121,11 +121,48 @@ def filter_scholarships(facts: dict[str, Facts], on: date, level: str | None = N
     return sorted(rows, key=lambda f: (f.deadline, f.name))
 
 
-def format_list(rows: list[Facts], vi: bool) -> str:
-    """Mỗi dòng một học bổng, kèm trích dẫn đoạn Key facts để validator kiểm tra được ngày."""
-    if vi:
-        return "\n".join(f"- {f.name}: hạn nộp {f.deadline.isoformat()}; bậc học: {f.level} [c:{f.chunk_id}]" for f in rows)
-    return "\n".join(f"- {f.name}: deadline {f.deadline.isoformat()}; level: {f.level} [c:{f.chunk_id}]" for f in rows)
+LIST_CHARS = 1650   # dưới giới hạn 1.800 ký tự của validator
+
+
+def format_list(rows: list[Facts], vi: bool, groups: dict[str, str] | None = None,
+                coverage: dict[str, tuple[str, str]] | None = None, titles: dict[str, tuple[str, str]] | None = None) -> str:
+    """Mỗi dòng một học bổng, kèm trích dẫn đoạn Key facts (chứa hạn nộp và mức tài trợ) để validator kiểm tra được.
+    Có groups thì chia thành từng nhóm theo thứ tự của titles; trong nhóm vẫn sắp theo hạn nộp."""
+    grouped = bool(groups and titles)
+
+    def line(f: Facts) -> str:
+        cov = (coverage or {}).get(f.doc)
+        if vi:
+            lvl = "" if grouped else f"; bậc học: {f.level}"     # đã chia nhóm thì tiêu đề nhóm nói bậc học
+            extra = f"; mức tài trợ: {cov[0]}" if cov else ""
+            return f"- {f.name}: hạn nộp {f.deadline.isoformat()}{lvl}{extra} [c:{f.chunk_id}]"
+        lvl = "" if grouped else f"; level: {f.level}"
+        extra = f"; funding: {cov[1]}" if cov else ""
+        return f"- {f.name}: deadline {f.deadline.isoformat()}{lvl}{extra} [c:{f.chunk_id}]"
+
+    if not grouped:
+        return "\n".join(line(f) for f in rows)
+    sections = [(t_vi if vi else t_en, [f for f in rows if groups.get(f.doc) == key]) for key, (t_vi, t_en) in titles.items()]
+    sections.append(("", [f for f in rows if groups.get(f.doc) not in titles]))
+    # chọn lần lượt mỗi nhóm một học bổng (hạn gần trước) cho tới khi hết chỗ, để nhóm nào cũng có mặt;
+    # graph báo số học bổng còn lại
+    keep, used, r, stop = set(), 0, 0, set()
+    while any(r < len(part) for _, part in sections):
+        for i, (title, part) in enumerate(sections):
+            if r < len(part) and i not in stop:
+                cost = len(line(part[r])) + 1 + (len(title) + 2 if r == 0 else 0)
+                if used + cost <= LIST_CHARS:
+                    keep.add(part[r].doc)
+                    used += cost
+                else:
+                    stop.add(i)   # giữ đúng thứ tự hạn nộp trong nhóm: không nhảy cóc sang học bổng ngắn hơn
+        r += 1
+    blocks = []
+    for title, part in sections:
+        lines = [line(f) for f in part if f.doc in keep]
+        if lines:
+            blocks.append("\n".join(([title] if title else []) + lines))
+    return "\n\n".join(blocks)
 
 
 # ── công cụ 3: tạo file lịch nhắc hạn nộp ────────────────────────────────────

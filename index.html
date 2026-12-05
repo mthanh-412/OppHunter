@@ -134,7 +134,9 @@ section h2{font-size:21px;line-height:1.25}
 .cat{margin:34px 0 8px}
 .cat .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .cat input{padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;font-size:14px;width:190px;outline:0}
-.cat input:focus{border-color:var(--gold)}
+.cat input:focus,.cat .csel:focus{border-color:var(--gold)}
+.cat .csel{padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;font-size:14px;outline:0}
+.cr .cv{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 .cr{display:grid;grid-template-columns:112px 1fr auto;gap:14px;align-items:baseline;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--rule)}
 .cr .cd{font-weight:700;font-variant-numeric:tabular-nums;color:var(--cover)}
 :root[data-theme="dark"] .cr .cd{color:#8FC2A8}
@@ -238,7 +240,7 @@ dialog.pd::backdrop{background:rgba(10,22,17,.5)}
  .cols{grid-template-columns:1fr;gap:22px}
  .stamp{width:100px;height:100px}
  .cr{grid-template-columns:92px 1fr}.cr .cl{display:none}
- .cat input{width:100%}
+ .cat input,.cat .csel{width:100%}
  .vr{grid-template-columns:1fr}.vr .vs{grid-row:auto;grid-column:1;justify-self:start;margin-top:6px}
  .note{display:none}
 }
@@ -310,7 +312,7 @@ var T = {
   home:"Mùa học bổng của bạn",homeSub:"Hôm nay là %t. Có %n học bổng chưa hết hạn; tem đỏ là hạn nộp trong 14 ngày tới.",legend:"Bấm vào tem để xem giấy tờ cần chuẩn bị.",legTrk:"viền vàng: đang theo dõi",
   visa:"Thị thực của bạn",visaBy:"Theo hồ sơ: ",edit:"Sửa hồ sơ",visaEmpty:"Điền hồ sơ để xem học bổng nào hợp với bạn. Hồ sơ chỉ lưu trên trình duyệt này.",visaNone:"Chưa có học bổng còn hạn hợp với hồ sơ này. Bạn vẫn có thể xem danh mục bên dưới.",ok:"HỢP SƠ BỘ",check:"CẦN XEM LẠI",more:"Xem thêm %d học bổng",less:"Thu gọn",
   prep:"Đang chuẩn bị",prepEmpty:"Chưa theo dõi học bổng nào. Mở một học bổng rồi bấm Theo dõi để đánh dấu giấy tờ đã có.",
-  all:"Tất cả học bổng",fOpen:"Còn hạn",fAll:"Tất cả",findS:"Tìm theo tên hoặc trường",noRes:"Không có học bổng nào khớp.",noDate:"Chưa nêu hạn",ug:"Đại học",pg:"Sau đại học",both:"Đại học và sau đại học",
+  all:"Tất cả học bổng",gAll:"Mọi nhóm",groups:{ug:"Du học đại học",pg:"Du học sau đại học",both:"Du học, cả hai bậc",vn:"Sinh viên đang học ở VN"},cAll:"Mọi mức tài trợ",covs:{full:"Toàn phần",tuition:"Miễn học phí",partial:"Một phần",varies:"Tùy hồ sơ",cash:"Tiền thưởng"},covW:"Mức tài trợ: ",fOpen:"Còn hạn",fAll:"Tất cả",findS:"Tìm theo tên hoặc trường",noRes:"Không có học bổng nào khớp.",noDate:"Chưa nêu hạn",ug:"Đại học",pg:"Sau đại học",both:"Đại học và sau đại học",
   askT:"Hỏi OppHunter",askSub:"Câu trả lời lấy từ dữ liệu học bổng đã kiểm chứng và luôn kèm nguồn.",refresh:"Gợi ý khác",
   prof:"Hồ sơ của tôi",profEmpty:"Chưa điền",profPriv:"Dùng để gợi ý học bổng hợp với bạn. Hồ sơ chỉ lưu trên trình duyệt này; máy chủ dùng nó để so khớp bằng luật, không lưu lại và không gửi cho mô hình AI.",pStage:"Bạn đang là",pYear:"Năm học",pField:"Ngành học hoặc ngành muốn học",pGpa:"GPA (không bắt buộc)",pNeed:"Mức học bổng bạn cần",needW:"cần mức ",pFund:"Tài trợ bạn đã có từ nơi khác",pClr:"Xóa hồ sơ",pX:"Đóng",pOk:"Lưu",fillProf:"Điền hồ sơ của tôi",
   cal:"Lịch nhắc hạn nộp",calSb:"Thêm vào Google Calendar, iPhone",track:"＋ Theo dõi",tracked:"✓ Đang theo dõi",kUn:"Bỏ theo dõi",kWarn:"Kho dữ liệu ghi danh mục giấy tờ của học bổng này chưa đầy đủ. Hãy xem danh mục chính xác trên trang chính thức.",kOff:"Trang chính thức ↗",deadline:"Hạn nộp",noDl:"chưa nêu hạn nộp",daysLeft:"còn %d ngày",today0:"hôm nay là hạn cuối",passed:"đã hết hạn đợt này",doneOf:"%a/%b việc đã xong",
@@ -325,7 +327,7 @@ var T = {
   home:"Your scholarship season",homeSub:"Today is %t. %n scholarships are still open; red stamps close within 14 days.",legend:"Tap a stamp to see the documents to prepare.",legTrk:"gold ring: tracking",
   visa:"Your visas",visaBy:"Based on: ",edit:"Edit profile",visaEmpty:"Fill in your profile to see which scholarships suit you. It stays in this browser.",visaNone:"No open scholarship suits this profile yet. You can still browse the list below.",ok:"LIKELY",check:"CHECK",more:"Show %d more",less:"Show less",
   prep:"Preparing",prepEmpty:"You aren't tracking any scholarship yet. Open one and tap Track to tick off documents.",
-  all:"All scholarships",fOpen:"Open",fAll:"All",findS:"Search by name or university",noRes:"No scholarship matches.",noDate:"Not stated",ug:"Undergraduate",pg:"Postgraduate",both:"Undergraduate & postgraduate",
+  all:"All scholarships",gAll:"All groups",groups:{ug:"Study abroad, undergraduate",pg:"Study abroad, postgraduate",both:"Study abroad, both levels",vn:"Students in Vietnam"},cAll:"Any funding level",covs:{full:"Full",tuition:"Full tuition waiver",partial:"Partial",varies:"Varies by applicant",cash:"Cash award"},covW:"Funding: ",fOpen:"Open",fAll:"All",findS:"Search by name or university",noRes:"No scholarship matches.",noDate:"Not stated",ug:"Undergraduate",pg:"Postgraduate",both:"Undergraduate & postgraduate",
   askT:"Ask OppHunter",askSub:"Answers come from the verified scholarship data and always cite their sources.",refresh:"Other suggestions",
   prof:"My profile",profEmpty:"Not filled in",profPriv:"Used to suggest scholarships that suit you. Your profile stays in this browser; the server only uses it for rule-based matching, never stores it and never sends it to the AI model.",pStage:"You are",pYear:"Year of study",pField:"Field of study (current or intended)",pGpa:"GPA (optional)",pNeed:"Scholarship level you need",needW:"needs ",pFund:"Sponsorship you already have",pClr:"Clear profile",pX:"Close",pOk:"Save",fillProf:"Fill in my profile",
   cal:"Deadline calendar",calSb:"Add to Google Calendar, iPhone",track:"＋ Track",tracked:"✓ Tracking",kUn:"Stop tracking",kWarn:"The database says the document list for this scholarship is incomplete. Check the exact list on the official page.",kOff:"Official page ↗",deadline:"Deadline",noDl:"deadline not stated",daysLeft:"%d days left",today0:"deadline is today",passed:"closed for this round",doneOf:"%a/%b done",
@@ -349,7 +351,7 @@ var P = [
  {vi:"Hạn nộp và mức hỗ trợ tối đa năm đầu của Swansea International Excellence Scholarship năm 2027 là bao nhiêu?",en:"What is the deadline and maximum first-year award for Swansea’s International Excellence Scholarship for 2027 entry?"},
  {vi:"Hạn nộp học bổng Think Big 2027 của Đại học Bristol là khi nào, và có cần mã đăng ký khóa học trước khi nộp không?",en:"When is the deadline for the Think Big Scholarship 2027 at Bristol, and do I need a course application ID before applying?"}
 ];
-var lang="vi",chats=[],cur=null,busy=false,pOff=0,animFrom=1e9,profile={},pendingQ=null,track={},CAT=null,CAT_LIST=[],CAT_TODAY=null,openDoc=null,MATCH=null,MATCH_KEY="",visaAll=false,catOpen=true,catQ="",stampAnim=true;
+var lang="vi",chats=[],cur=null,busy=false,pOff=0,animFrom=1e9,profile={},pendingQ=null,track={},CAT=null,CAT_LIST=[],CAT_TODAY=null,openDoc=null,MATCH=null,MATCH_KEY="",visaAll=false,catOpen=true,catQ="",catG="",catC="",stampAnim=true;
 var $=function(id){return document.getElementById(id)};
 function load(){try{track=JSON.parse(localStorage.getItem("oh_track")||"{}")||{};profile=JSON.parse(localStorage.getItem("oh_profile")||"{}")||{};chats=JSON.parse(localStorage.getItem("oh_chats")||"[]");lang=localStorage.getItem("oh_lang")||lang;var th=localStorage.getItem("oh_theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}}
 function save(){try{localStorage.setItem("oh_chats",JSON.stringify(chats.slice(0,40)));localStorage.setItem("oh_lang",lang)}catch(e){}}
@@ -483,11 +485,13 @@ function prepHTML(){
  return h+ids.map(function(id){var x=CAT[id],pr=progress(x),n=daysTo(x.deadline);
   return '<button class="pr" data-open="'+esc(id)+'"><span class="pn">'+esc(x.name)+'</span><span class="bar"><i style="width:'+(pr[1]?Math.round(100*pr[0]/pr[1]):0)+'%"></i></span><small class="'+(n!==null&&n>=0&&n<=14?"late":"")+'">'+esc(t("doneOf").replace("%a",pr[0]).replace("%b",pr[1])+", "+when(x))+'</small></button>'}).join("")+'</section>';
 }
+function inGroup(x){return !catG||x.group===catG||(x.group==="both"&&(catG==="ug"||catG==="pg"))}
+function selHTML(id,all,map,v){return '<select id="'+id+'" class="csel" aria-label="'+esc(t(all))+'"><option value="">'+esc(t(all))+'</option>'+Object.keys(t(map)).map(function(k){return '<option value="'+k+'"'+(k===v?" selected":"")+'>'+esc(t(map)[k])+'</option>'}).join("")+'</select>'}
 function catRows(){
- var q=norm(catQ.trim()),list=CAT_LIST.filter(function(x){return (!catOpen||isOpen(x))&&(!q||norm(x.name).indexOf(q)>-1)});
+ var q=norm(catQ.trim()),list=CAT_LIST.filter(function(x){return (!catOpen||isOpen(x))&&(!q||norm(x.name).indexOf(q)>-1)&&inGroup(x)&&(!catC||x.coverage===catC)});
  if(!list.length)return '<p class="note2">'+esc(t("noRes"))+'</p>';
  return list.map(function(x){var n=daysTo(x.deadline);
-  return '<button class="cr" data-open="'+esc(x.id)+'"><span class="cd'+(n===null?" x":n>=0&&n<=14?" u":"")+'">'+esc(dmy(x.deadline))+'</span><span class="cn">'+esc(x.name)+(track[x.id]?'<span class="tg" aria-label="'+esc(t("tracked"))+'">✓</span>':"")+'</span><span class="cl">'+esc(lvl(x.level))+'</span></button>'}).join("");
+  return '<button class="cr" data-open="'+esc(x.id)+'"><span class="cd'+(n===null?" x":n>=0&&n<=14?" u":"")+'">'+esc(dmy(x.deadline))+'</span><span class="cn">'+esc(x.name)+(track[x.id]?'<span class="tg" aria-label="'+esc(t("tracked"))+'">✓</span>':"")+(x.coverage?'<small class="cv">'+esc(t("covW")+t("covs")[x.coverage].toLowerCase())+'</small>':"")+'</span><span class="cl">'+esc(x.group?t("groups")[x.group]:lvl(x.level))+'</span></button>'}).join("");
 }
 function homeHTML(){
  var open=CAT_LIST.filter(isOpen).length;
@@ -495,7 +499,7 @@ function homeHTML(){
  return '<div class="band"><h1>'+esc(t("home"))+'</h1><p class="sub">'+esc(t("homeSub").replace("%t",dmy(CAT_TODAY)).replace("%n",open))+'</p>'+
   '<div class="stamps'+(stampAnim?" anim":"")+'" id="stamps">'+stampsHTML()+'</div><p class="legend">'+esc(t("legend"))+(Object.keys(track).length?' <i class="g"></i>'+esc(t("legTrk")):"")+'</p></div>'+
   '<div class="cols">'+visaHTML()+prepHTML()+'</div>'+
-  '<section class="cat"><div class="shead"><h2>'+esc(t("all"))+'</h2><div class="ctl"><div class="seg"><button data-f="1" class="'+(catOpen?"on":"")+'">'+esc(t("fOpen"))+'</button><button data-f="0" class="'+(catOpen?"":"on")+'">'+esc(t("fAll"))+'</button></div><input id="catQ" type="search" autocomplete="off" placeholder="'+esc(t("findS"))+'" value="'+esc(catQ)+'"></div></div><div id="catList">'+catRows()+'</div></section>'+
+  '<section class="cat"><div class="shead"><h2>'+esc(t("all"))+'</h2><div class="ctl"><div class="seg"><button data-f="1" class="'+(catOpen?"on":"")+'">'+esc(t("fOpen"))+'</button><button data-f="0" class="'+(catOpen?"":"on")+'">'+esc(t("fAll"))+'</button></div>'+selHTML("catG","gAll","groups",catG)+selHTML("catC","cAll","covs",catC)+'<input id="catQ" type="search" autocomplete="off" placeholder="'+esc(t("findS"))+'" value="'+esc(catQ)+'"></div></div><div id="catList">'+catRows()+'</div></section>'+
   '<section class="askp"><h2>'+esc(t("askT"))+'</h2><p>'+esc(t("askSub"))+'</p>'+ps.map(function(p){return '<button class="q" data-q="'+esc(p[lang])+'">'+esc(p[lang])+'</button>'}).join("")+'<button class="refresh" id="ref">'+esc(t("refresh"))+'</button></section>';
 }
 function loadMatch(cb){
@@ -691,6 +695,7 @@ $("chat").onclick=function(e){
  if(e.target.closest("#ref")){pOff=(pOff+3)%P.length;var a=document.querySelector(".askp");if(a){var ps=[0,1,2].map(function(i){return P[(pOff+i)%P.length]});a.querySelectorAll(".q").forEach(function(b,i){b.dataset.q=ps[i][lang];b.textContent=ps[i][lang]})}}
 };
 $("chat").addEventListener("input",function(e){if(e.target.id==="catQ"){catQ=e.target.value;$("catList").innerHTML=catRows()}});
+$("chat").addEventListener("change",function(e){if(e.target.id==="catG"||e.target.id==="catC"){if(e.target.id==="catG")catG=e.target.value;else catC=e.target.value;$("catList").innerHTML=catRows()}});
 load();applyLang();try{if(localStorage.getItem("oh_side")==="0")document.querySelector(".app").classList.add("collapsed")}catch(e){}
 </script>
 </body>

@@ -180,6 +180,8 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
     facts = tools.load_facts(kb)
     catalog = "\n".join(f"- {f.name}" for f in facts.values())   # tên chính thức để viết lại truy vấn
     criteria = matching.load_criteria(kb, s.criteria_path)
+    groups = {d: matching.group_of(c) for d, c in criteria.items()}
+    coverage = {d: matching.COVERAGE_LABELS[c["coverage"]["level"]] for d, c in criteria.items()}
 
     def budget_left(state: State) -> bool:
         return llm.calls - state["c0"] < s.llm_call_budget and time.monotonic() - state["t0"] < s.deadline_s
@@ -379,9 +381,13 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         rows = tools.filter_scholarships(facts, on, f["level"], f["before"], f["after"])
         evidence = [{"sub": "list", "id": r.chunk_id, "score": 1.0, "coverage": 1.0} for r in rows]
         if rows:
-            answer = tools.format_list(rows, vi)
-            notes = [f"(Tính đến {on.isoformat()}, sắp theo hạn nộp; chỉ gồm học bổng có ghi hạn nộp.)" if vi else
-                     f"(As of {on.isoformat()}, sorted by deadline; only scholarships with a stated deadline.)"]
+            answer = tools.format_list(rows, vi, groups, coverage, matching.GROUP_TITLES)
+            notes = [f"(Tính đến {on.isoformat()}, chia theo nhóm và sắp theo hạn nộp; chỉ gồm học bổng có ghi hạn nộp.)" if vi else
+                     f"(As of {on.isoformat()}, grouped and sorted by deadline; only scholarships with a stated deadline.)"]
+            hidden = len(rows) - answer.count("[c:")
+            if hidden > 0:
+                notes.append(f"Còn {hidden} học bổng khác khớp điều kiện; hỏi thêm theo bậc học hoặc hạn nộp để xem." if vi else
+                             f"{hidden} more scholarships match; narrow by study level or deadline to see them.")
         else:
             answer = ("Tôi không tìm thấy học bổng còn hạn nào khớp điều kiện này trong cơ sở dữ liệu." if vi else
                       "I could not find any open scholarship matching these conditions in the scholarship database.")
