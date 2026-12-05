@@ -163,6 +163,7 @@ uvicorn api:app --reload --port 8000
 | `LIGHT_RATE_PER_MIN` | `60` | Số request / phút / IP cho `/match`, `/scholarships`, `/calendar.ics` |
 | `MAX_TRACKED_IPS` | `20000` | Số IP tối đa giữ trong bộ đếm, chặn phình bộ nhớ |
 | `GRAG_VERIFY_MODEL` | `gemini-3.5-flash-lite` | Mô hình thứ hai kiểm chứng câu trả lời (nên khác `GRAG_LLM_MODEL`; mỗi mô hình Gemini có hạn mức riêng). `GRAG_VERIFY=0` để tắt bước kiểm chứng |
+| `GRAG_JUDGE_MODEL` | (mô hình viết) | Mô hình chấm điểm khi chạy `grag eval --judge`; nên khác mô hình viết để mô hình không tự chấm câu của mình |
 | `TRUSTED_IP_HEADER` | `cf-connecting-ip` | Header chứa IP thật do proxy đặt (Render đứng sau Cloudflare); để trống thì dùng địa chỉ kết nối |
 | `GRAG_TODAY` | (ngày thật, giờ VN) | Cố định "hôm nay" để thử cảnh báo hết hạn |
 
