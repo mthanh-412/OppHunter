@@ -1,11 +1,15 @@
 {
- "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam.",
+ "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam. coverage.level: full = học phí và sinh hoạt phí; tuition = miễn toàn bộ học phí, không trả sinh hoạt phí; partial = một phần chi phí; varies = mức tùy hồ sơ (có thể tới 100%); cash = khoản tiền cho sinh viên đang học, không gắn với học phí.",
  "scholarships": [
   {
    "doc": "aalto-university-excellence-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "Level: bachelor's and master's",
     "postgraduate": "Level: bachelor's and master's"
+   },
+   "coverage": {
+    "level": "tuition",
+    "quote": "Funding: 100% tuition-fee waiver for the target duration of the degree; living costs are not covered"
    },
    "nationality": {
     "status": "ok",
@@ -16,6 +20,10 @@
    "doc": "apu-tuition-reduction-scholarship-international-students",
    "tracks": {
     "undergraduate_entry": "applying for admission before enrolment"
+   },
+   "coverage": {
+    "level": "varies",
+    "quote": "Funding: tuition reduction of 30%, 50%, 65%, 80% or 100% for the standard period of study"
    }
   },
   {
@@ -23,24 +31,40 @@
    "tracks": {
     "undergraduate_entry": "Level: undergraduate and postgraduate taught",
     "postgraduate": "Level: undergraduate and postgraduate taught"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: undergraduate tuition-fee awards of GBP 3,000, GBP 6,500 or GBP 13,000 per year for up to four years, subject to the award terms"
    }
   },
   {
    "doc": "durham-inspiring-excellence-undergraduate-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "eligible undergraduate course starting in September 2027"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: up to GBP 15,000 for a three-year programme or GBP 30,000 for a longer eligible programme, paid in annual instalments subject to the award terms"
    }
   },
   {
    "doc": "exeter-excellence-undergraduate-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "holding an offer for an eligible undergraduate programme"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 15,000 per eligible year as a reduction in international tuition fees"
    }
   },
   {
    "doc": "exeter-undergraduate-scholarship-vietnam-2027",
    "tracks": {
     "undergraduate_entry": "Applicants must enter directly into Year 1"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 3,000 recurring tuition-fee discount for each eligible year of study"
    },
    "nationality": {
     "status": "ok",
@@ -65,6 +89,10 @@
    "doc": "future-vpbanker-scholarship-2026",
    "tracks": {
     "enrolled_vn": "targets Year 3 or final-year students"
+   },
+   "coverage": {
+    "level": "cash",
+    "quote": "Funding: cash award of up to VND 20 million, potential internship opportunities, an employer-brand ambassador role and access to the VPBank Young Talents final interview"
    },
    "years": [
     3,
@@ -97,6 +125,10 @@
    "tracks": {
     "enrolled_vn": "students in Year 1 or Year 2"
    },
+   "coverage": {
+    "level": "varies",
+    "quote": "Funding: 18 ACCA scholarships, including 3 awards of up to 100%, 5 of up to 60%, and 10 of up to 50%, with mentoring and career support"
+   },
    "years": [
     1,
     2
@@ -119,6 +151,10 @@
    "tracks": {
     "undergraduate_entry": "Applicants must be self-funded or partially funded and enter Year 1"
    },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: tuition-fee discounts of GBP 3,000, GBP 6,000 or GBP 16,000 in the first year"
+   },
    "funding": {
     "rule": "not_fully_sponsored",
     "quote": "Applicants must be self-funded or partially funded"
@@ -128,6 +164,10 @@
    "doc": "lester-b-pearson-international-scholarship",
    "tracks": {
     "undergraduate_entry": "in their final year of secondary school"
+   },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: tuition, books, incidental fees and residence support for four years"
    },
    "already_studying": {
     "status": "fail",
@@ -140,6 +180,10 @@
     "undergraduate_entry": "Level: undergraduate and master's",
     "postgraduate": "Level: undergraduate and master's"
    },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: partial merit-based tuition scholarships; value and duration vary by country, region and programme"
+   },
    "nationality": {
     "status": "ok",
     "quote": "includes applicants from Vietnam"
@@ -149,6 +193,10 @@
    "doc": "reach-oxford-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "offer for an Oxford undergraduate course"
+   },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: course fees, an annual living-cost grant and one return air fare per year, normally for three or four years"
    },
    "nationality": {
     "status": "ok",
@@ -165,30 +213,50 @@
    "doc": "reading-global-sustainability-leaders-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "international undergraduate applicants"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 6,000 per year for up to four years towards living costs, together with a scholarship development scheme"
    }
   },
   {
    "doc": "reading-undergraduate-excellence-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "holding an offer for an eligible undergraduate course"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 5,000 reduction in tuition fees for each eligible year of study"
    }
   },
   {
    "doc": "sheffield-international-undergraduate-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "seeking undergraduate entry"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 2,500 per year, subject to maintaining at least a 60% average, with a maximum of GBP 10,000 for a four-year programme"
    }
   },
   {
    "doc": "st-andrews-international-undergraduate-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "starting an undergraduate degree in 2027"
+   },
+   "coverage": {
+    "level": "varies",
+    "quote": "Funding: annual tuition-fee support assessed according to financial need"
    }
   },
   {
    "doc": "stirling-international-undergraduate-scholarship",
    "tracks": {
     "undergraduate_entry": "eligible full-time undergraduate course"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 2,500 per year, up to GBP 10,000 over four years, deducted from annual tuition fees"
    }
   },
   {
@@ -196,6 +264,10 @@
    "tracks": {
     "undergraduate_entry": "Undergraduate and postgraduate taught applicants may be eligible",
     "postgraduate": "Undergraduate and postgraduate taught applicants may be eligible"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: tuition-fee reduction of up to GBP 5,000 in Year 1; eligible undergraduate recipients may receive an additional GBP 2,000 in Year 2 if they achieve at least a 70% average"
    },
    "funding": {
     "rule": "self_funded",
@@ -208,6 +280,10 @@
     "undergraduate_entry": "Level: bachelor's, master's or PhD",
     "postgraduate": "Level: bachelor's, master's or PhD"
    },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: full scholarship package; exact coverage depends on the university and programme"
+   },
    "nationality": {
     "status": "check",
     "quote": "citizens of eligible TaiwanICDF partner countries"
@@ -217,6 +293,10 @@
    "doc": "york-international-undergraduate-scholarship-2027",
    "tracks": {
     "undergraduate_entry": "full-time, campus-based undergraduate course"
+   },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: GBP 5,000 per year of study, automatically awarded to eligible applicants"
    },
    "nationality": {
     "status": "ok",
@@ -231,6 +311,10 @@
    "doc": "si-scholarship-global-professionals-2027",
    "tracks": {
     "postgraduate": "Level: master's"
+   },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: full tuition fees paid directly to the Swedish university, a monthly allowance of SEK 12,000 for living expenses and a one-time travel grant of SEK 15,000; insurance is not included"
    },
    "nationality": {
     "status": "ok",
@@ -252,6 +336,10 @@
     "undergraduate_entry": "full-time bachelor's or master's programme",
     "postgraduate": "full-time bachelor's or master's programme"
    },
+   "coverage": {
+    "level": "partial",
+    "quote": "Funding: EUR 5,000 in the first year of study; it is not a full-tuition scholarship"
+   },
    "nationality": {
     "status": "ok",
     "quote": "Vietnam is outside the EEA"
@@ -262,6 +350,10 @@
    "tracks": {
     "postgraduate": "take a master's degree in Australia commencing in 2027"
    },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: full tuition fees, return air travel, a one-off establishment allowance, a contribution to living expenses, overseas student health cover and supplementary academic support"
+   },
    "nationality": {
     "status": "ok",
     "quote": "for citizens of Vietnam with a formal undergraduate degree"
@@ -271,6 +363,10 @@
    "doc": "fulbright-masters-scholarship-vietnam-2028",
    "tracks": {
     "postgraduate": "hold a bachelor's degree and have at least two years of work experience after graduation"
+   },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: tuition, a monthly living allowance, health and accident insurance and a round-trip airfare between Vietnam and the United States"
    },
    "nationality": {
     "status": "ok",
@@ -288,6 +384,10 @@
    "tracks": {
     "postgraduate": "one-year master's degree at a UK university"
    },
+   "coverage": {
+    "level": "full",
+    "quote": "Funding: full financial support for an eligible master's degree"
+   },
    "nationality": {
     "status": "ok",
     "quote": "Chevening-eligible countries including Vietnam"
@@ -297,6 +397,10 @@
    "doc": "mb-chasing-scholarship-2026",
    "tracks": {
     "enrolled_vn": "from Year 2 to Year 4 and above"
+   },
+   "coverage": {
+    "level": "cash",
+    "quote": "Funding: VND 10 - 30 million per student"
    },
    "years": [
     2,
@@ -321,6 +425,10 @@
    "tracks": {
     "enrolled_vn": "full-time university students in Vietnam"
    },
+   "coverage": {
+    "level": "cash",
+    "quote": "Funding: 20 awards of VND 30 million each for the academic year, plus internships, soft-skills training and expert networking"
+   },
    "years": [
     1,
     2,
@@ -343,6 +451,10 @@
    "doc": "db-dream-leader-scholarship-2026",
    "tracks": {
     "enrolled_vn": "Year 2 or Year 3"
+   },
+   "coverage": {
+    "level": "cash",
+    "quote": "Funding: VND 40 million per student over 4 semesters, cultural exchange, soft-skills and leadership training, a certificate of completion and possible internships at DB companies in Vietnam"
    },
    "years": [
     2,

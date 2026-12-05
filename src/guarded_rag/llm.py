@@ -90,6 +90,10 @@ def _scripted_profile(low: str) -> dict:
         p["gpa"], p["gpa_scale"] = float(g.group(1).replace(",", ".")), int(g.group(2))
     if re.search(r"tự túc|self[- ]funded", low):
         p["funding"] = "self"
+    if re.search(r"toàn phần|full scholarship|fully funded|full funding", low):
+        p["need"] = "full"
+    elif re.search(r"miễn (?:toàn bộ )?học phí|full tuition|tuition waiver", low):
+        p["need"] = "tuition"
     return p
 
 

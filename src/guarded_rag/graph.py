@@ -63,7 +63,8 @@ For "list" and "remind", also extract the filters the user stated: "level" ("und
 For "match", also extract only what the user stated about themselves into "profile" (use null for anything not stated):
 "stage" ("high_school" for secondary/high-school students, "university" for current university students, "graduated" for university graduates),
 "year" (year of university study, 1-6), "field" (one of: economics, finance, accounting, banking, insurance, business, marketing, law, it, data,
-engineering, medicine, education, languages, other), "gpa" (number) with "gpa_scale" (4 or 10), "funding" ("self", "partial" or "full" sponsorship).
+engineering, medicine, education, languages, other), "gpa" (number) with "gpa_scale" (4 or 10), "funding" (sponsorship the user ALREADY has from elsewhere: "self" = none, "partial" or "full"),
+"need" (the scholarship level the user NEEDS: "full" = tuition and living costs, "tuition" = at least a full tuition waiver, "any" = partial is fine).
 PREVIOUS TURNS may be given (oldest first) with the scholarships each answer was about. Use them ONLY to resolve references
 in the current question such as "it", "that one", "the second scholarship", "what about master's?", "nó", "học bổng đó", "còn ... thì sao":
 write the sub-questions and "question" so they name the scholarship or filter explicitly. If the current question is self-contained, ignore them.

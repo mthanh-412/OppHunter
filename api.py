@@ -225,10 +225,11 @@ def match_profile(r: MatchReq, request: Request):
 
 @app.get("/calendar.ics")
 def calendar(request: Request, stage: str | None = None, year: str | None = None, field: str | None = None,
-             funding: str | None = None, level: str | None = None, lang: str = "vi", docs: str | None = None):
+             funding: str | None = None, need: str | None = None, level: str | None = None, lang: str = "vi",
+             docs: str | None = None):
     """Lịch đăng ký tự cập nhật. Chỉ nhận thông tin thô; GPA cố ý không có ở đây vì ứng dụng lịch lưu lại đường dẫn."""
     _check_light_rate(client_ip(request))
-    profile = matching.parse_profile({"stage": stage, "year": year, "field": field, "funding": funding})
+    profile = matching.parse_profile({"stage": stage, "year": year, "field": field, "funding": funding, "need": need})
     tracked = [d for d in (docs or "").split(",")[:30] if d in FACTS]   # chỉ nhận mã học bổng có thật
     ics = feed.calendar_feed(FACTS, CRITERIA, tools.today(), profile, level if level in tools.LEVELS else None,
                              vi=lang != "en", docs=tracked or None)

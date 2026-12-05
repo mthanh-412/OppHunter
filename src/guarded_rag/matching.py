@@ -23,7 +23,9 @@ from .tools import Facts
 STAGES = ("high_school", "university", "graduated")
 FIELDS = ("economics", "finance", "accounting", "banking", "insurance", "business", "marketing", "law",
           "it", "data", "engineering", "medicine", "education", "languages", "other")
-FUNDING = ("self", "partial", "full")
+FUNDING = ("self", "partial", "full")          # nguồn tài trợ người dùng ĐÃ CÓ từ nơi khác (không phải mức học bổng cần)
+NEEDS = ("full", "tuition", "any")             # mức học bổng người dùng CẦN: toàn phần / ít nhất miễn học phí / một phần cũng được
+COVERAGE = ("full", "tuition", "partial", "varies", "cash")
 GPA_SCALES = (4, 10)
 _RANK = {"ok": 2, "check": 1, "fail": 0}
 
@@ -51,6 +53,8 @@ def parse_profile(raw) -> dict:
         p["field"] = raw["field"]
     if raw.get("funding") in FUNDING:
         p["funding"] = raw["funding"]
+    if raw.get("need") in NEEDS:
+        p["need"] = raw["need"]
     try:
         scale = int(raw.get("gpa_scale"))
         gpa = float(raw.get("gpa"))
@@ -108,7 +112,7 @@ def load_criteria(kb: KnowledgeBase, path: Path) -> dict[str, dict]:
 
         s = dict(s)
         s["_tracks"] = {t: cite(q) for t, q in s["tracks"].items()}
-        for key in ("nationality", "funding", "fields", "excluded_fields", "min_gpa", "already_studying"):
+        for key in ("coverage", "nationality", "funding", "fields", "excluded_fields", "min_gpa", "already_studying"):
             if key in s:
                 s[key] = {**s[key], "cite": cite(s[key]["quote"])}
         out[doc] = s
@@ -154,6 +158,22 @@ def _extra_rules(c: dict, p: dict) -> list[Rule]:
     if nat and nat["status"] == "check":
         rules.append(Rule("check", "cần xem Việt Nam có trong danh sách quốc gia được nhận không",
                           "check whether Vietnam is an eligible country", [nat["cite"]]))
+    cov = c.get("coverage")
+    need = p.get("need")
+    if cov and need in ("full", "tuition"):
+        lv = cov["level"]
+        if lv == "varies":
+            rules.append(Rule("check", "mức tài trợ xét theo từng hồ sơ, chưa chắc đủ mức bạn cần",
+                              "the award level depends on each applicant and may be below what you need", [cov["cite"]]))
+        elif need == "full" and lv != "full":
+            why = {"tuition": ("chỉ miễn học phí, không trả sinh hoạt phí", "covers tuition only, not living costs"),
+                   "partial": ("chỉ tài trợ một phần chi phí", "covers only part of the costs"),
+                   "cash": ("là khoản tiền thưởng, không trả toàn bộ chi phí học", "a cash award, not full funding")}[lv]
+            rules.append(Rule("fail", why[0], why[1], [cov["cite"]]))
+        elif need == "tuition" and lv in ("partial", "cash"):
+            why = {"partial": ("chỉ giảm một phần học phí hoặc chi phí", "covers only part of the fees"),
+                   "cash": ("là khoản tiền thưởng, không miễn học phí", "a cash award, not a tuition waiver")}[lv]
+            rules.append(Rule("fail", why[0], why[1], [cov["cite"]]))
     fund = c.get("funding")
     if fund:
         f = p.get("funding")
@@ -276,7 +296,11 @@ def describe_profile(p: dict, vi: bool) -> str:
         if p.get("gpa") is not None:
             parts.append(f"GPA {p['gpa']:g}/{p['gpa_scale']}")
         if p.get("funding"):
-            parts.append({"self": "tự túc tài chính", "partial": "có tài trợ một phần", "full": "có tài trợ toàn phần"}[p["funding"]])
+            parts.append({"self": "chưa có tài trợ nào khác", "partial": "đã có tài trợ một phần từ nơi khác",
+                          "full": "đã có tài trợ toàn phần từ nơi khác"}[p["funding"]])
+        if p.get("need"):
+            parts.append({"full": "cần học bổng toàn phần", "tuition": "cần ít nhất miễn toàn bộ học phí",
+                          "any": "học bổng một phần cũng được"}[p["need"]])
         return "Hồ sơ đã dùng: " + ", ".join(parts) + "."
     stage = {"high_school": "high-school student", "university": "university student", "graduated": "university graduate"}.get(p.get("stage"), "stage unknown")
     parts = [stage + (f", year {p['year']}" if p.get("year") else "")]
@@ -285,5 +309,9 @@ def describe_profile(p: dict, vi: bool) -> str:
     if p.get("gpa") is not None:
         parts.append(f"GPA {p['gpa']:g}/{p['gpa_scale']}")
     if p.get("funding"):
-        parts.append({"self": "self-funded", "partial": "partially funded", "full": "fully sponsored"}[p["funding"]])
+        parts.append({"self": "no other sponsor", "partial": "already partly sponsored elsewhere",
+                      "full": "already fully sponsored elsewhere"}[p["funding"]])
+    if p.get("need"):
+        parts.append({"full": "needs full funding", "tuition": "needs at least a full tuition waiver",
+                      "any": "partial funding is fine"}[p["need"]])
     return "Profile used: " + "; ".join(parts) + "."
