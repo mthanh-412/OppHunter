@@ -159,3 +159,11 @@ def test_judge_biet_ngay_eval_va_ket_qua_cong_cu(monkeypatch):
     assert "TODAY: 2026-12-01" in p and "high_school" in p
     assert '"step": "deadline_tool"' in p and '"ics": true' in p
     assert out and out["groundedness"] == 5
+
+
+def test_prompt_neu_ro_nguoi_hoi_la_sinh_vien():
+    # góp ý buổi demo 05/12: đặt vai trò người dùng là sinh viên và nhu cầu của họ
+    from guarded_rag import graph
+    for p in (graph.PLAN_SYSTEM.format(n=3, user=graph.USER), graph.WRITE_SYSTEM, graph.WRITE_SYSTEM_VI):
+        assert "Vietnamese student" in p and "funding" in p
+    assert graph.WRITE_SYSTEM.startswith("TASK: write") and graph.WRITE_SYSTEM_VI.startswith("TASK: write")

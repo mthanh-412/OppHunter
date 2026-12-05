@@ -44,8 +44,16 @@ from .retrieval import BM25
 from . import matching, tools
 from .validators import REFUSAL, citations, validate
 
+USER = """WHO IS ASKING: a Vietnamese student – a high-school student going to university, a university student in Vietnam,
+or a graduate planning a master's degree – looking for a scholarship to study abroad or an award while studying in Vietnam.
+They usually need to know: is it still open and when is the deadline, can someone in their situation apply,
+how much it pays (full funding, tuition only or partial), and what to prepare."""
+
 PLAN_SYSTEM = """TASK: plan
 You plan retrieval for a scholarship information assistant. The knowledge base is written in English.
+{user}
+Student wording such as "toàn phần" (full funding), "bán phần" (partial funding), "miễn học phí" (tuition waiver),
+"du học" (study abroad) or "thạc sĩ" (master's) should be translated to the words scholarship pages use.
 Always write the sub-questions in English: if the question is in another language (for example Vietnamese),
 translate it into English first. Keep scholarship names, university names, numbers and dates exactly as the user wrote them.
 If the question is about one topic, return it as the single sub-question, keeping the user's own key words.
@@ -85,6 +93,8 @@ chunk id. Reply with JSON only: {"notes": [{"text": "...", "cite": "<chunk id>"}
 
 WRITE_SYSTEM = """TASK: write
 You are a scholarship information assistant. Answer the question using ONLY the notes provided.
+"""+ USER + """
+Write for that student: put the facts they need to act on first (deadline, who can apply, funding level), in plain words.
 Rules:
 - Write short bullet points. End EVERY bullet with its citation exactly as given in the notes, e.g. [c:example-doc#2].
 - Copy deadlines, dates, scores, GPA values, eligibility requirements and links exactly as written in the notes. Never calculate, convert or guess them.
@@ -97,6 +107,8 @@ Rules:
 
 WRITE_SYSTEM_VI = """TASK: write
 You are a scholarship information assistant. Answer the question using ONLY the notes provided. The notes are in English; write the answer in Vietnamese.
+"""+ USER + """
+Write for that student: put the facts they need to act on first (deadline, who can apply, funding level), in plain words.
 Rules:
 - Write short bullet points in Vietnamese. End EVERY bullet with its citation exactly as given in the notes, e.g. [c:example-doc#2].
 - Keep scholarship names, university names, dates (YYYY-MM-DD), numbers, scores, currency codes (for example GBP 2,500) and links exactly as written in the notes. Never translate, convert, round or reformat them.
@@ -211,7 +223,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         try:
             hist = state.get("history") or []
             context = f"PREVIOUS TURNS:\n{fence(format_history(hist), 'user')}\n" if hist else ""
-            reply = llm.complete(PLAN_SYSTEM.format(n=s.max_sub_questions),
+            reply = llm.complete(PLAN_SYSTEM.format(n=s.max_sub_questions, user=USER),
                                  f"TODAY: {tools.today().isoformat()}\n{context}QUESTION: " + fence(state["masked"], "user"))
             data = extract_json(reply)
             subs = [q.strip() for q in data.get("sub_questions", []) if isinstance(q, str) and q.strip()]
