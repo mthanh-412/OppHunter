@@ -88,9 +88,11 @@ def test_hoc_bong_het_han_duoc_tach_rieng(data):
 def test_moi_to_hop_ho_so_deu_qua_validator(kb, data):
     facts, crit = data
     chunks = kb.by_id()
-    for stage, year, fld, fund, vi in itertools.product([None, "high_school", "university", "graduated"], [None, 1, 3],
-                                                       [None, "finance", "medicine"], [None, "self", "full"], [True, False]):
-        p = matching.parse_profile({"stage": stage, "year": year, "field": fld, "funding": fund, "gpa": 8.5, "gpa_scale": 10})
+    for stage, year, fld, fund, need, vi in itertools.product([None, "high_school", "university", "graduated"], [None, 1, 3],
+                                                       [None, "finance", "medicine"], [None, "self", "full"], [None, "full", "tuition"],
+                                                       [True, False]):
+        p = matching.parse_profile({"stage": stage, "year": year, "field": fld, "funding": fund, "need": need,
+                                    "gpa": 8.5, "gpa_scale": 10})
         ms = matching.match(p, facts, crit, ON)
         text, _ = matching.format_matches(ms, vi)
         evidence = {c: chunks[c].text for m in ms for c in m.cites}
@@ -129,3 +131,42 @@ def test_ho_so_tren_giao_dien_khong_bao_gio_gui_cho_mo_hinh(kb):
     answer("Học bổng nào phù hợp với tôi?", llm, kb, use_llm_judge=False,
            profile={"stage": "university", "year": 3, "field": "finance", "gpa": 8.75, "gpa_scale": 10})
     assert llm.sent and not any("8.75" in x or "finance" in x for x in llm.sent)
+
+
+# ── mức học bổng cần (góp ý buổi demo 05/12: "có tài trợ một phần" bị hiểu nhầm là mức học bổng cần) ──
+def test_moi_hoc_bong_co_muc_tai_tro_trich_tu_kho(data):
+    _, crit = data
+    assert all(c["coverage"]["level"] in matching.COVERAGE and c["coverage"]["cite"] for c in crit.values())
+
+
+@pytest.mark.parametrize("need,doc,expected", [
+    ("full", "chevening-scholarships-2027", "ok"),                        # học phí và sinh hoạt phí
+    ("full", "aalto-university-excellence-scholarship-2027", "fail"),     # chỉ miễn học phí
+    ("full", "york-international-undergraduate-scholarship-2027", "fail"),  # GBP 5,000 mỗi năm
+    ("full", "apu-tuition-reduction-scholarship-international-students", "check"),  # 30–100% tùy hồ sơ
+    ("tuition", "aalto-university-excellence-scholarship-2027", "ok"),
+    ("tuition", "york-international-undergraduate-scholarship-2027", "fail"),
+    ("any", "york-international-undergraduate-scholarship-2027", "ok"),
+    (None, "york-international-undergraduate-scholarship-2027", "ok"),   # không nêu thì không lọc
+])
+def test_loc_theo_muc_hoc_bong_can(data, need, doc, expected):
+    stage = "graduated" if doc == "chevening-scholarships-2027" else "high_school"
+    m = status(data, {"stage": stage, "need": need}, doc)
+    assert m.status == expected
+    if expected == "fail":
+        assert any("học phí" in r or "một phần" in r for r in m.reasons)
+
+
+def test_tai_tro_da_co_khac_muc_hoc_bong_can(data):
+    # "đã có tài trợ một phần" không làm học bổng một phần bị loại; chỉ "cần toàn phần" mới loại
+    assert status(data, {"stage": "high_school", "funding": "partial"}, "york-international-undergraduate-scholarship-2027").status == "ok"
+    assert status(data, {"stage": "high_school", "need": "full"}, "york-international-undergraduate-scholarship-2027").status == "fail"
+
+
+def test_muc_can_sai_dinh_dang_bi_bo_qua():
+    assert "need" not in matching.parse_profile({"stage": "high_school", "need": "everything"})
+
+
+def test_ho_so_mo_ta_ro_hai_y_tai_chinh():
+    s = matching.describe_profile({"stage": "high_school", "funding": "partial", "need": "full"}, vi=True)
+    assert "đã có tài trợ một phần từ nơi khác" in s and "cần học bổng toàn phần" in s
