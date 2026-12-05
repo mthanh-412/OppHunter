@@ -1,0 +1,30 @@
+flowchart TD
+  S((Bắt đầu)) --> IG["input_guard<br/>chuẩn hóa văn bản, lọc lịch sử, che PII,<br/>quét mẫu EN/VI, LLM judge<br/>nếu không khớp mẫu"]
+  IG -- hợp lệ --> PL["plan<br/>phân loại intent, ≤ 3 câu con, bộ lọc,<br/>rút hồ sơ người dùng nói trong câu hỏi,<br/>viết lại câu nối tiếp cho đủ nghĩa"]
+  IG -- bị chặn --> RF[refuse]
+  PL -- match --> MT[["match_tool<br/>so khớp hồ sơ với điều kiện<br/>và mức tài trợ (công cụ 4)"]]
+  PL -- "list / remind (có bộ lọc)" --> LT[["list_tool<br/>lọc Key facts theo hạn nộp, bậc học,<br/>chia theo nhóm (công cụ 2, 3)"]]
+  PL -- "lookup / compare / remind (có tên)" --> WK["worker ×N (song song)<br/>BM25 + ghi chú có trích dẫn"]
+  WK --> SC[scope_check]
+  SC -- thiếu bằng chứng --> RW["rewrite (≤ 2 vòng)<br/>Gemini quyết định tìm lại,<br/>viết truy vấn mới"]
+  RW -- "tìm lại (truy vấn mới)" --> WK
+  RW -- dừng --> WR["write (EN hoặc VI)"]
+  RW -. "dừng: ngoài phạm vi" .-> RF
+  RW -. "dừng: hết ngân sách" .-> FB
+  SC -- đủ --> WR
+  SC -- ngoài phạm vi --> RF
+  SC -- hết ngân sách --> FB["fallback<br/>trích nguyên văn có nguồn"]
+  MT -- có kết quả --> VA[validate]
+  MT -- "chưa biết bậc học: hỏi lại" --> FN[finalize]
+  LT --> VA
+  WR --> VA
+  VA -- lỗi --> RP["repair (≤ 2 lần)"]
+  RP --> VA
+  VA -- "đạt (câu do mô hình viết)" --> VF["verify<br/>mô hình thứ hai (gemini-3.5-flash-lite)<br/>đối chiếu từng ý với nguồn, bỏ ý không có căn cứ"]
+  VA -- "đạt (list_tool / match_tool)" --> DT
+  VA -- "còn lỗi / hết ngân sách" --> FB
+  VF --> DT[["deadline_tool<br/>cảnh báo học bổng đã qua hạn,<br/>tạo file .ics (công cụ 1, 3)"]]
+  FB --> DT
+  DT --> FN
+  FN --> E((Kết thúc))
+  RF --> E

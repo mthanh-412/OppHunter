@@ -14,6 +14,9 @@ class Settings:
     llm_base_url: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"))
     llm_model: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_MODEL", "gemini-3.1-flash-lite"))
     llm_api_key: str = field(default_factory=lambda: os.environ.get("GRAG_LLM_API_KEY", "unused"))
+    # bước kiểm chứng: một mô hình khác đọc lại câu trả lời đã qua validator và bỏ ý không có căn cứ trong nguồn
+    verify: bool = field(default_factory=lambda: os.environ.get("GRAG_VERIFY", "1") != "0")
+    verify_model: str = field(default_factory=lambda: os.environ.get("GRAG_VERIFY_MODEL", "gemini-3.5-flash-lite"))
     checklists_path: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_CHECKLISTS", ROOT / "data" / "checklists.json")))
     criteria_path: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_CRITERIA", ROOT / "data" / "criteria.json")))
     kb_dir: Path = field(default_factory=lambda: Path(os.environ.get("GRAG_KB_DIR", ROOT / "data" / "kb")))
