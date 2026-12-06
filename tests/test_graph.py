@@ -167,3 +167,24 @@ def test_prompt_neu_ro_nguoi_hoi_la_sinh_vien():
     for p in (graph.PLAN_SYSTEM.format(n=3, user=graph.USER), graph.WRITE_SYSTEM, graph.WRITE_SYSTEM_VI):
         assert "Vietnamese student" in p and "funding" in p
     assert graph.WRITE_SYSTEM.startswith("TASK: write") and graph.WRITE_SYSTEM_VI.startswith("TASK: write")
+
+
+def test_worker_luon_doc_kem_key_facts_cua_hoc_bong_khop_nhat():
+    # trước đây: so sánh Reach Oxford với Pearson nói "mức tài trợ chưa được nêu" vì lượt tìm chỉ trúng đoạn #3
+    from guarded_rag.config import Settings
+    from guarded_rag.graph import answer
+    from guarded_rag.kb import load_kb
+    from guarded_rag.llm import ScriptedLLM
+    r = answer("How do I apply for the Lester B. Pearson scholarship nomination?", ScriptedLLM(), load_kb(Settings().kb_dir),
+               use_llm_judge=False)
+    w = [t for t in r.trace if t["step"] == "worker"]
+    hit_docs = {h.split("#")[0] for t in w for h in t["hits"]}
+    added = [k for t in w for k in t.get("key_facts", [])]
+    assert all(k.endswith("#1") and k.split("#")[0] in hit_docs for k in added)
+    assert any(k.startswith("lester-b-pearson") for k in added) or any(
+        h == "lester-b-pearson-international-scholarship#1" for t in w for h in t["hits"])
+
+
+def test_planner_coi_cau_hoi_ve_mot_hoc_bong_cu_the_la_lookup():
+    from guarded_rag import graph
+    assert "names one specific scholarship" in graph.PLAN_SYSTEM
