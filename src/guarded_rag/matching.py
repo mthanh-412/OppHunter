@@ -125,7 +125,7 @@ GROUP_TITLES = {
     "ug": ("Du học bậc đại học:", "Study abroad, undergraduate:"),
     "pg": ("Du học sau đại học:", "Study abroad, postgraduate:"),
     "both": ("Du học, nhận cả đại học và sau đại học:", "Study abroad, undergraduate and postgraduate:"),
-    "vn": ("Dành cho sinh viên đang học tại Việt Nam:", "For students currently studying in Vietnam:"),
+    "vn": ("Học bổng doanh nghiệp cho sinh viên đang học tại Việt Nam:", "Corporate awards for students studying in Vietnam:"),
 }
 COVERAGE_LABELS = {"full": ("toàn phần", "full"), "tuition": ("miễn học phí", "full tuition waiver"),
                    "partial": ("một phần", "partial"), "varies": ("tùy hồ sơ", "varies by applicant"),
@@ -322,8 +322,8 @@ def describe_profile(p: dict, vi: bool) -> str:
             parts.append({"self": "chưa có tài trợ nào khác", "partial": "đã có tài trợ một phần từ nơi khác",
                           "full": "đã có tài trợ toàn phần từ nơi khác"}[p["funding"]])
         if p.get("need"):
-            parts.append({"full": "cần học bổng toàn phần", "tuition": "cần ít nhất miễn toàn bộ học phí",
-                          "any": "học bổng một phần cũng được"}[p["need"]])
+            parts.append({"full": "cần học bổng toàn phần", "tuition": "cần học bổng toàn bộ học phí",
+                          "any": "hỗ trợ một phần cũng được"}[p["need"]])
         return "Hồ sơ đã dùng: " + ", ".join(parts) + "."
     stage = {"high_school": "high-school student", "university": "university student", "graduated": "university graduate"}.get(p.get("stage"), "stage unknown")
     parts = [stage + (f", year {p['year']}" if p.get("year") else "")]
