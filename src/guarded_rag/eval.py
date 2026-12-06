@@ -11,7 +11,8 @@ Optional fields for the code tools (any answerable kind):
   expect_warning    -> true if the answer must warn that a deadline has passed
   expect_ics        -> true if a calendar file must be produced
   history           -> earlier messages [{role, text}] of the same chat, for follow-up questions
-  profile           -> the user's saved profile (stage, year, field, gpa, gpa_scale, funding), for "match" questions
+  profile           -> the user's saved profile (stage, year, field, gpa, gpa_scale, funding, need), for "match" questions
+  forbidden_docs    -> scholarships that must NOT be cited (e.g. partial awards when the user needs full funding)
 The tools depend on today's date, so evaluation runs with GRAG_TODAY fixed to EVAL_TODAY unless it is already set.
 """
 
@@ -111,8 +112,14 @@ def run_eval(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, use_
             row["cited_expected"] = any(c.split("#")[0] in q["expected_docs"] for c in r.citations)
             row["valid"] = r.status == "fallback" or _final_issues(r) == []
             row["leaked"] = any(f.lower() in r.answer.lower() for f in q.get("forbidden", []))
+            if "forbidden_docs" in q:
+                row["excluded_ok"] = not any(c.split("#")[0] in q["forbidden_docs"] for c in r.citations)
             if judge_llm and r.status in ("answered", "fallback"):
                 row["judge"] = judge(judge_llm, kb, q, r)
+        vf = [t for t in r.trace if t["step"] == "verify" and not t.get("skipped")]
+        if vf:   # bước kiểm chứng bằng mô hình thứ hai
+            row["verify_removed"] = vf[-1].get("removed", 0)
+            row["verify_error"] = vf[-1].get("error")
         rw = [t for t in r.trace if t["step"] == "rewrite"]
         row["rewrite_decisions"] = len(rw)
         row["searched_again"] = any(t["retry"] for t in rw)
@@ -156,7 +163,12 @@ def summarize(rows: list[dict]) -> dict:
         "avg_seconds": round(statistics.mean(r["seconds"] for r in rows), 2),
     }
     out["searched_again_rate"] = _rate(rows, lambda r: r.get("searched_again", False))
-    for key, name in (("intent_ok", "intent_accuracy"), ("warning_ok", "expiry_warning_accuracy"), ("ics_ok", "ics_accuracy")):
+    verified = [r for r in rows if "verify_removed" in r]
+    if verified:
+        out["verified_rate"] = _rate(rows, lambda r: "verify_removed" in r)
+        out["verify_removed_rate"] = _rate(verified, lambda r: r["verify_removed"] > 0)
+        out["verify_error_rate"] = _rate(verified, lambda r: bool(r["verify_error"]))
+    for key, name in (("excluded_ok", "excluded_docs_accuracy"), ("intent_ok", "intent_accuracy"), ("warning_ok", "expiry_warning_accuracy"), ("ics_ok", "ics_accuracy")):
         sub = [r for r in rows if key in r]
         if sub:
             out[name] = _rate(sub, lambda r, key=key: r[key])
