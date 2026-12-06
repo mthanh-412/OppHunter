@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam. coverage.level: full = học phí và sinh hoạt phí; tuition = miễn toàn bộ học phí, không trả sinh hoạt phí; partial = một phần chi phí; varies = mức tùy hồ sơ (có thể tới 100%); cash = khoản tiền cho sinh viên đang học, không gắn với học phí.",
+ "_ghi_chu": "Điều kiện của từng học bổng ở dạng có cấu trúc để so khớp với hồ sơ người dùng bằng luật. Mỗi điều kiện có 'quote' phải là đoạn nguyên văn trong data/kb/<doc>.md (tests/test_matching.py kiểm tra), nên mọi kết luận đều trích dẫn được. Chỉ ghi điều kiện có trong kho; không có thì để trống. tracks: undergraduate_entry = bắt đầu đại học ở trường đó; postgraduate = thạc sĩ/tiến sĩ; enrolled_vn = sinh viên đang học đại học tại Việt Nam. coverage.level: full = học phí và sinh hoạt phí; tuition = miễn toàn bộ học phí, không trả sinh hoạt phí; partial = một phần chi phí; varies = mức tùy hồ sơ (có thể tới 100%); cash = khoản tiền cho sinh viên đang học, không gắn với học phí. work_experience.years: số năm kinh nghiệm tối thiểu (after_degree: tính sau khi tốt nghiệp). english.ielts: mức IELTS đủ cho mọi diện; english.min_ielts: mức thấp nhất của diện dễ nhất (dưới mức này là chưa đạt, giữa hai mức là cần xem lại). Học bổng khác không ghi mức IELTS riêng.",
  "scholarships": [
   {
    "doc": "aalto-university-excellence-scholarship-2027",
@@ -328,6 +328,13 @@
     ],
     "others": "check",
     "quote": "Governance, Public Health, Entrepreneurship and Innovation or STEM"
+   },
+   "work_experience": {
+    "years": 1.5,
+    "after_degree": false,
+    "label_vi": "ít nhất 3.000 giờ (khoảng 1,5 năm toàn thời gian)",
+    "label_en": "at least 3,000 hours (about 1.5 years full-time)",
+    "quote": "Applicants from Vietnam must have at least 3,000 hours of work experience before February 2027"
    }
   },
   {
@@ -357,6 +364,20 @@
    "nationality": {
     "status": "ok",
     "quote": "for citizens of Vietnam with a formal undergraduate degree"
+   },
+   "work_experience": {
+    "years": 2,
+    "after_degree": false,
+    "label_vi": "ít nhất 24 tháng toàn thời gian (diện ưu tiên 12 tháng)",
+    "label_en": "at least 24 months full-time (12 months for priority groups)",
+    "quote": "General applicants need at least 24 months of full-time relevant work experience in Vietnam by the closing date"
+   },
+   "english": {
+    "ielts": 6.5,
+    "min_ielts": 5.0,
+    "label_vi": "IELTS 6.0–6.5 tùy khu vực công tác (khu vực công: không bắt buộc, tối thiểu 5.0 nếu nộp)",
+    "label_en": "IELTS 6.0–6.5 depending on sector (public sector: optional, at least 5.0 if submitted)",
+    "quote": "private-sector and Vietnamese NGO applicants need IELTS Academic 6.0, and international NGO applicants need IELTS Academic 6.5"
    }
   },
   {
@@ -377,6 +398,20 @@
      "medicine"
     ],
     "quote": "Medical training and medicine are excluded"
+   },
+   "work_experience": {
+    "years": 2,
+    "after_degree": true,
+    "label_vi": "ít nhất 2 năm sau khi tốt nghiệp",
+    "label_en": "at least two years after graduation",
+    "quote": "have at least two years of work experience after graduation by the application deadline"
+   },
+   "english": {
+    "ielts": 6.5,
+    "min_ielts": 6.5,
+    "label_vi": "IELTS 6.5 (hoặc TOEFL iBT 80, Duolingo 110)",
+    "label_en": "IELTS 6.5 (or TOEFL iBT 80, Duolingo 110)",
+    "quote": "Minimum English scores: TOEFL iBT 80, IELTS 6.5, Duolingo 110 or TOEFL Essentials 8.5"
    }
   },
   {
@@ -391,6 +426,13 @@
    "nationality": {
     "status": "ok",
     "quote": "Chevening-eligible countries including Vietnam"
+   },
+   "work_experience": {
+    "years": 2,
+    "after_degree": true,
+    "label_vi": "ít nhất 2 năm (2.800 giờ) sau khi tốt nghiệp",
+    "label_en": "at least two years (2,800 hours) after graduation",
+    "quote": "at least two years of work experience (equivalent to 2,800 hours) gained after the undergraduate degree"
    }
   },
   {

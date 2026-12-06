@@ -223,7 +223,8 @@ def match_profile(r: MatchReq, request: Request):
         return {"today": tools.today().isoformat(), "matches": []}
     ms = matching.match(p, FACTS, CRITERIA, tools.today())
     return {"today": tools.today().isoformat(),
-            "matches": [{"id": m.facts.doc, "status": m.status, "reasons": m.reasons, "reasons_en": m.reasons_en}
+            "matches": [{"id": m.facts.doc, "status": m.status, "reasons": m.reasons, "reasons_en": m.reasons_en,
+                         "checks": m.checks}
                         for m in ms if m.status != "fail" and not m.expired]}
 
 

@@ -81,6 +81,7 @@ For "match", also extract only what the user stated about themselves into "profi
 "year" (year of university study, 1-6), "field" (one of: economics, finance, accounting, banking, insurance, business, marketing, law, it, data,
 engineering, medicine, education, languages, other), "gpa" (number) with "gpa_scale" (4 or 10), "funding" (sponsorship the user ALREADY has from elsewhere: "self" = none, "partial" or "full"),
 "need" (the scholarship level the user NEEDS: "full" = tuition and living costs, "tuition" = at least a full tuition waiver, "any" = partial is fine).
+"work_years" (years of work experience, number) and "ielts" (IELTS band, number; convert only if the user gave an IELTS score).
 PREVIOUS TURNS may be given (oldest first) with the scholarships each answer was about. Use them ONLY to resolve references
 in the current question such as "it", "that one", "the second scholarship", "what about master's?", "nó", "học bổng đó", "còn ... thì sao":
 write the sub-questions and "question" so they name the scholarship or filter explicitly. If the current question is self-contained, ignore them.
@@ -540,7 +541,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
                       "(which year) or a graduate, and your field if any. You can also fill in My profile once.")
             return {"answer": answer, "status": "need_profile", "trace": ev("match_tool", today=on.isoformat(), need_profile=True)}
         ms = matching.match(p, facts, criteria, on)
-        answer, notes = matching.format_matches(ms, vi)
+        answer, notes = matching.format_matches(ms, vi, p)
         cited = citations(answer)
         evidence = [{"sub": "match", "id": c, "score": 1.0, "coverage": 1.0} for c in cited]
         return {"answer": answer or (REFUSALS_VI if vi else REFUSALS)["out_of_scope"], "evidence": evidence,

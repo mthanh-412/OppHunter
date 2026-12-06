@@ -151,7 +151,7 @@ def test_moi_hoc_bong_co_muc_tai_tro_trich_tu_kho(data):
 ])
 def test_loc_theo_muc_hoc_bong_can(data, need, doc, expected):
     stage = "graduated" if doc == "chevening-scholarships-2027" else "high_school"
-    m = status(data, {"stage": stage, "need": need}, doc)
+    m = status(data, {"stage": stage, "need": need, "work_years": 3}, doc)   # Chevening còn yêu cầu 2 năm kinh nghiệm
     assert m.status == expected
     if expected == "fail":
         assert any("học phí" in r or "một phần" in r for r in m.reasons)
@@ -170,3 +170,78 @@ def test_muc_can_sai_dinh_dang_bi_bo_qua():
 def test_ho_so_mo_ta_ro_hai_y_tai_chinh():
     s = matching.describe_profile({"stage": "high_school", "funding": "partial", "need": "full"}, vi=True)
     assert "đã có tài trợ một phần từ nơi khác" in s and "cần học bổng toàn phần" in s
+
+
+
+# ── kinh nghiệm làm việc và IELTS (góp ý của Thanh 06/12) ─────────────────────
+@pytest.mark.parametrize("prof,doc,expected", [
+    ({"stage": "graduated"}, "chevening-scholarships-2027", "check"),                       # chưa nêu kinh nghiệm
+    ({"stage": "graduated", "work_years": 1}, "chevening-scholarships-2027", "fail"),       # cần 2 năm
+    ({"stage": "graduated", "work_years": 2}, "chevening-scholarships-2027", "ok"),
+    ({"stage": "university", "year": 4}, "chevening-scholarships-2027", "fail"),           # kinh nghiệm phải sau khi tốt nghiệp
+    ({"stage": "graduated", "field": "it", "work_years": 1.5}, "si-scholarship-global-professionals-2027", "ok"),   # 3.000 giờ
+    ({"stage": "graduated", "work_years": 1}, "si-scholarship-global-professionals-2027", "fail"),
+    ({"stage": "graduated", "work_years": 3}, "fulbright-masters-scholarship-vietnam-2028", "check"),  # chưa nêu IELTS
+    ({"stage": "graduated", "work_years": 3, "ielts": 6.5}, "fulbright-masters-scholarship-vietnam-2028", "ok"),
+    ({"stage": "graduated", "work_years": 3, "ielts": 6.0}, "fulbright-masters-scholarship-vietnam-2028", "fail"),
+    ({"stage": "graduated", "work_years": 3, "ielts": 6.0}, "australia-awards-scholarships-vietnam-2027", "check"),  # 6.0 hay 6.5 tùy khu vực
+    ({"stage": "graduated", "work_years": 3, "ielts": 4.5}, "australia-awards-scholarships-vietnam-2027", "fail"),
+    ({"stage": "graduated", "work_years": 3, "ielts": 7.0}, "australia-awards-scholarships-vietnam-2027", "ok"),
+])
+def test_kinh_nghiem_va_ielts(data, prof, doc, expected):
+    assert status(data, prof, doc).status == expected
+
+
+def test_bang_doi_chieu_ghi_tung_dieu_kien(data):
+    m = status(data, {"stage": "graduated", "need": "full", "work_years": 1, "ielts": 7}, "chevening-scholarships-2027")
+    checks = dict(m.checks)
+    assert checks == {"stage": "ok", "coverage": "ok", "work": "fail"}
+    assert any("kinh nghiệm" in r for r in m.reasons)
+
+
+def test_hoc_bong_khong_yeu_cau_thi_khong_doi_chieu(data):
+    m = status(data, {"stage": "high_school", "work_years": 0, "ielts": 5}, "reach-oxford-scholarship-2027")
+    assert "work" not in dict(m.checks) and "english" not in dict(m.checks) and m.status == "ok"
+
+
+def test_ho_so_kinh_nghiem_ielts_sai_dinh_dang_bi_bo_qua():
+    p = matching.parse_profile({"stage": "graduated", "work_years": "nhiều", "ielts": 12})
+    assert "work_years" not in p and "ielts" not in p
+    assert matching.parse_profile({"stage": "graduated", "work_years": "2.3", "ielts": "6.7"}) == {
+        "stage": "graduated", "work_years": 2.5, "ielts": 6.5}
+
+
+def test_cau_tra_loi_ghi_dieu_kien_da_khop_va_qua_validator(kb):
+    from guarded_rag.graph import answer
+    from guarded_rag.llm import ScriptedLLM
+    r = answer("Mình phù hợp với học bổng nào?", ScriptedLLM(), kb, use_llm_judge=False,
+               profile={"stage": "graduated", "need": "full", "work_years": 2, "ielts": 6.5})
+    assert r.status == "answered" and r.intent == "match"
+    line = next(l for l in r.answer.splitlines() if l.startswith("- Fulbright"))
+    assert "khớp: bậc học, mức tài trợ, kinh nghiệm làm việc, tiếng Anh" in line
+    assert "IELTS 6.5" in r.answer and "Chỉ Fulbright và Australia Awards" in r.answer
+
+
+def test_ghi_chu_dem_ly_do_chua_phu_hop():
+    from guarded_rag.matching import format_matches, match
+    from guarded_rag.config import ROOT, Settings
+    from guarded_rag.kb import load_kb
+    from guarded_rag import tools, matching as mt
+    kb = load_kb(Settings().kb_dir)
+    crit = mt.load_criteria(kb, ROOT / "data" / "criteria.json")
+    facts = tools.load_facts(kb)
+    ms = match({"stage": "graduated", "work_years": 1, "need": "full"}, facts, crit, ON)
+    _, notes = format_matches(ms, True, {"stage": "graduated"})
+    line = next(n for n in notes if n.startswith("Học bổng chưa phù hợp chủ yếu vì"))
+    assert "bậc học" in line and "kinh nghiệm làm việc" in line
+
+
+def test_bang_dieu_kien_du_28_hoc_bong_va_khop_file_trong_docs():
+    from guarded_rag import tools, matching as mt
+    from guarded_rag.config import ROOT, Settings
+    from guarded_rag.kb import load_kb
+    kb = load_kb(Settings().kb_dir)
+    rows = mt.criteria_table(tools.load_facts(kb), mt.load_criteria(kb, ROOT / "data" / "criteria.json"))
+    assert len(rows) == 29 and len(set(len(r) for r in rows)) == 1
+    doc = (ROOT / "docs" / "bang-dieu-kien-hoc-bong.md").read_text(encoding="utf-8")
+    assert all(r[0] in doc for r in rows[1:])     # nhắc chạy lại `grag criteria` khi sửa criteria.json
