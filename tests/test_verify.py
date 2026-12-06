@@ -160,6 +160,11 @@ def test_y_chua_duoc_neu_ma_nguon_khac_co_thi_bo_y_khong_sua_trich_dan(kb, monke
     assert not g.NOT_STATED.search(line)
     assert g.NOT_STATED.search("Thông tin về mức tài trợ chưa được nêu trong cơ sở dữ liệu. [c:x#3]")
     assert g.NOT_STATED.search("The deadline is not stated in the knowledge base. [c:x#3]")
+    for ln in ("The provided information does not mention an application fee [c:x#1].",
+               "It requires an online application, but no application fee is specified [c:x#3].",
+               "Mức phí nộp hồ sơ không có thông tin trong nguồn [c:x#1]."):
+        assert g.NOT_STATED.search(ln)
+    assert not g.NOT_STATED.search("The scholarship provides GBP 5,000 per year [c:x#1].")
 
 
 def test_tra_loi_khong_phai_json_thi_hoi_lai_mot_lan(kb):
@@ -168,3 +173,43 @@ def test_tra_loi_khong_phai_json_thi_hoi_lai_mot_lan(kb):
     v = step(out, "verify")[0]
     assert c.calls == 2 and v["calls"] == 2 and "error" not in v
     assert llm.calls == sum(t.get("calls", 0) for t in out["trace"])
+
+
+class FlagAll(Checker):
+    """Mô hình kiểm chứng hiểu ngược: đánh dấu ý "chưa được nêu" là không có căn cứ vì nguồn không nhắc tới."""
+
+    def __init__(self, with_cite=None):
+        super().__init__()
+        self.with_cite = with_cite
+
+    def complete(self, system, user):
+        self.calls += 1
+        n = user.split("CLAIMS:")[1].count("\n") + 1
+        item = lambda k: {"n": k, "cite": self.with_cite} if self.with_cite else {"n": k, "reason": "source does not mention it"}
+        return json.dumps({"unsupported": [item(k) for k in range(1, n + 1)]})
+
+
+def test_y_chua_duoc_neu_khong_bi_bo_khi_nguon_khong_nhac_toi(kb, monkeypatch):
+    import guarded_rag.graph as g
+    llm = ScriptedLLM()
+    real = llm.complete
+
+    def writer(system, user):
+        if system.startswith("TASK: write"):
+            return "The application fee is not stated in the scholarship database. [c:chevening-scholarships-2027#1]"
+        return real(system, user)
+    llm.complete = writer
+    graph = g.build_graph(llm, kb, Settings(), use_llm_judge=False, verifier=FlagAll())
+    import time
+    from guarded_rag import matching
+    out = graph.invoke({"question": "What is the application fee for Chevening?", "lang_hint": None, "history": [],
+                        "t0": time.monotonic(), "c0": 0, "profile": matching.parse_profile(None), "evidence": [],
+                        "notes": [], "trace": [], "tool_notes": [], "gaps": [], "rounds": 0})
+    v = step(out, "verify")[0]
+    assert v["removed"] == 0 and "not stated" in out["answer"]
+
+    graph = g.build_graph(llm, kb, Settings(), use_llm_judge=False, verifier=FlagAll("chevening-scholarships-2027#1"))
+    out = graph.invoke({"question": "What is the application fee for Chevening?", "lang_hint": None, "history": [],
+                        "t0": time.monotonic(), "c0": 0, "profile": matching.parse_profile(None), "evidence": [],
+                        "notes": [], "trace": [], "tool_notes": [], "gaps": [], "rounds": 0})
+    assert step(out, "verify")[0]["removed"] == 1      # có đoạn nguồn nêu thông tin: ý "chưa được nêu" mới bị bỏ
