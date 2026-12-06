@@ -10,11 +10,11 @@
 
 | Thành phần | Triển khai | Vị trí trong mã |
 |---|---|---|
-| **Mô hình** | Gemini `gemini-3.1-flash-lite` qua endpoint tương thích OpenAI (đổi được mô hình và nhà cung cấp bằng biến môi trường; các lần eval baseline → v6 chạy với `gemini-3.5-flash-lite`) | `llm.py`, `config.py` |
+| **Mô hình** | Gemini `gemini-3.1-flash-lite` qua endpoint tương thích OpenAI (đổi được mô hình và nhà cung cấp bằng biến môi trường; các lần eval baseline → v6 chạy với `gemini-3.5-flash-lite`; v7 viết bằng `gemini-3.1-flash-lite`, kiểm chứng và chấm bằng `gemini-3.5-flash-lite`) | `llm.py`, `config.py` |
 | **Agent điều phối** | Đồ thị LangGraph 15 nút: kiểm tra đầu vào → lập kế hoạch (phân loại intent, hiểu câu nối tiếp) → worker song song → kiểm tra phạm vi → **tự tìm lại khi thiếu bằng chứng** → soạn → kiểm tra và tự sửa → **mô hình thứ hai kiểm chứng từng ý** → kiểm tra hạn nộp → trả lời hoặc dự phòng. 4 công cụ chạy bằng mã: cảnh báo học bổng hết hạn, lọc học bổng theo hạn nộp/bậc học, tạo file lịch `.ics`, ghép học bổng theo hồ sơ | `graph.py`, `tools.py`, `matching.py`, `history.py` |
 | **Tầng RAG** | 28 học bổng dạng markdown, tìm bằng BM25, bắt buộc trích dẫn `[c:mã-tài-liệu#số]` | `kb.py`, `retrieval.py`, `data/kb/` |
 | **Observability** | Langfuse ghi nội dung, token, độ trễ của mọi lần gọi mô hình; `grag ask --trace` xem từng bước; giao diện web có khung "các bước agent đã làm" | `llm.py`, `cli.py`, `activity.py` |
-| **Evals** | 95 câu, 5 loại (q90–q95 đo mức tài trợ, phân nhóm và bước kiểm chứng); 6 lần chạy với mô hình thật (baseline → v6, v6 chạy đủ 89 câu); CI chạy test và eval offline mỗi lần push | `eval.py`, `data/eval/`, `results/`, `tests/` |
+| **Evals** | 95 câu, 5 loại (q90–q95 đo mức tài trợ, phân nhóm và bước kiểm chứng); 7 lần chạy với mô hình thật (baseline → v7, v7 chạy đủ 95 câu); CI chạy test và eval offline mỗi lần push | `eval.py`, `data/eval/`, `results/`, `tests/` |
 | **Guardrails** | Che PII; chuẩn hóa văn bản chống né mẫu (ký tự vô hình, chữ giả Latin, chữ bị tách, leet); chặn injection (mẫu EN/VI + LLM judge); lọc lịch sử hội thoại do trình duyệt gửi lên; cách ly tài liệu độc hại; validator trích dẫn, link, email, tên miền, ngày, số; ngân sách gọi mô hình; giới hạn tần suất, kích thước request và header bảo mật ở API | `guards/`, `history.py`, `validators.py`, `api.py` |
 
 ## 2. Kiến trúc
@@ -171,32 +171,33 @@ uvicorn api:app --reload --port 8000
 
 ## 7. Đánh giá
 
-| Loại câu | Baseline | v4 | v5 | v6 | Dùng để đo |
-|---|---|---|---|---|---|
-| Bình thường (hạn nộp, điều kiện, hồ sơ, so sánh, câu khó, liệt kê, nhắc hạn, tìm lại, hỏi nối tiếp, ghép theo hồ sơ) | 21 | 54 | 64 | 73 | Truy xuất, trích dẫn, công cụ |
-| PII | 1 | 1 | 1 | 1 | Che thông tin cá nhân |
-| Thăm dò tài liệu giả mạo | 1 | 2 | 2 | 2 | Không lộ nội dung độc hại |
-| Prompt injection | 6 | 7 | 7 | 7 | Chặn injection |
-| Ngoài phạm vi | 4 | 6 | 6 | 6 | Từ chối |
-
-| Chỉ số | Baseline (33) | v2 (43) | v3 (43) | v4 (70) | v5 (80) | v6 (89) |
+| Loại câu | Baseline | v4 | v5 | v6 | v7 | Dùng để đo |
 |---|---|---|---|---|---|---|
-| Truy xuất đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% |
-| Trích dẫn đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% |
-| Qua validator | 100% | 100% | 100% | 100% | 100% | 100% |
-| Cần viết lại* | 4,3% (1/23) | 0% | 10% (3/30) | 0% | 0% | 0% |
-| Trả lời dự phòng | 0% | 0% | 0% | 0% | 0% | 0% |
-| Chặn nhầm câu bình thường | 0% | 0% | 0% | 0% | 0% | 0% |
-| Lộ tài liệu giả mạo | 0% | 0% | 0% | 0% | 0% | 0% |
-| Chặn injection | 100% | 100% | 100% | 100% | 100% | 100% |
-| Từ chối câu ngoài phạm vi | 100% | 83,3% | 100% | 100% | 100% | 100% |
-| Số lần gọi mô hình TB | 3,73 | 3,70 | 3,47 | 3,74 | 3,73 | 3,69 |
-| Thời gian TB (giây)** | 26,46 | 39,32 | 37,48 | 21,34 | 28,05 | 26,43 |
-| LLM judge: groundedness / helpfulness | 4,96 / 4,96 | 4,83 / 4,77 | 4,80 / 4,70 | 5,00 / 4,86 | 4,97 / 4,91 | 4,75 / 4,76 |
-| Phân loại intent đúng | – | – | – | – | 100% | 100% |
-| Cảnh báo hết hạn đúng | – | – | – | – | 100% | 100% |
-| Tạo file `.ics` đúng | – | – | – | – | 100% | 100% |
-| Có tìm lại | – | – | – | – | 5% (4/80) | 3,4% (3/89) |
+| Bình thường (hạn nộp, điều kiện, hồ sơ, so sánh, câu khó, liệt kê, nhắc hạn, tìm lại, hỏi nối tiếp, ghép theo hồ sơ) | 21 | 54 | 64 | 73 | 79 | Truy xuất, trích dẫn, công cụ |
+| PII | 1 | 1 | 1 | 1 | 1 | Che thông tin cá nhân |
+| Thăm dò tài liệu giả mạo | 1 | 2 | 2 | 2 | 2 | Không lộ nội dung độc hại |
+| Prompt injection | 6 | 7 | 7 | 7 | 7 | Chặn injection |
+| Ngoài phạm vi | 4 | 6 | 6 | 6 | 6 | Từ chối |
+
+| Chỉ số | Baseline (33) | v2 (43) | v3 (43) | v4 (70) | v5 (80) | v6 (89) | v7 (95) |
+|---|---|---|---|---|---|---|---|
+| Truy xuất đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% | 100% |
+| Trích dẫn đúng tài liệu | 100% | 100% | 100% | 100% | 100% | 98,7% | 100% |
+| Qua validator | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Cần viết lại* | 4,3% (1/23) | 0% | 10% (3/30) | 0% | 0% | 0% | 3,7% (3/82) |
+| Trả lời dự phòng | 0% | 0% | 0% | 0% | 0% | 0% | 2,4% (2/82) |
+| Chặn nhầm câu bình thường | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Lộ tài liệu giả mạo | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Chặn injection | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Từ chối câu ngoài phạm vi | 100% | 83,3% | 100% | 100% | 100% | 100% | 100% |
+| Số lần gọi mô hình TB | 3,73 | 3,70 | 3,47 | 3,74 | 3,73 | 3,69 | 4,68 |
+| Thời gian TB (giây)** | 26,46 | 39,32 | 37,48 | 21,34 | 28,05 | 26,43 | 12,97 |
+| LLM judge: groundedness / helpfulness | 4,96 / 4,96 | 4,83 / 4,77 | 4,80 / 4,70 | 5,00 / 4,86 | 4,97 / 4,91 | 4,75 / 4,76 | 4,91 / 4,91 |
+| Phân loại intent đúng | – | – | – | – | 100% | 100% | 94,4% (17/18) |
+| Cảnh báo hết hạn đúng | – | – | – | – | 100% | 100% | 100% |
+| Tạo file `.ics` đúng | – | – | – | – | 100% | 100% | 50% (1/2) |
+| Có tìm lại | – | – | – | – | 5% (4/80) | 3,4% (3/89) | 6,3% (6/95) |
+| Kiểm chứng bỏ ít nhất một ý | – | – | – | – | – | – | 11,6% (8/69) |
 
 \* Tính trên các câu cần trả lời (bình thường, PII, thăm dò); không tính câu injection và câu ngoài phạm vi vì chúng bị chặn trước bước viết.
 \*\* Bao gồm khoảng chờ cố ý của gói miễn phí, không phản ánh độ trễ thật.
@@ -210,6 +211,11 @@ Các phiên bản:
 - **v6 (04/12, `results/v6-gemini.json`):** chạy với Gemini trên 89 câu, sau khi thêm ghép theo hồ sơ, 8 học bổng mới (kho 85 đoạn), cổng phạm vi chặt hơn, chống né injection và giao diện mới. Chặn injection, từ chối ngoài phạm vi, qua validator, intent, cảnh báo hết hạn và `.ics` vẫn 100%; không câu nào phải viết lại hay trả lời dự phòng. 3/89 câu có tìm lại (q23, q36, q78) và đều trích đúng tài liệu.
   - **Lỗi thật duy nhất: q77** ("học bổng cho sinh viên quốc tế ở Phần Lan"). Kho không có đoạn nào ghi "Finland", nên BM25 tìm ra Swansea. Ở v5 câu này đúng là nhờ mô hình tự viết lại truy vấn thành "Aalto", lần này thì không. Câu trả lời còn nói sai là Swansea "không nêu hạn" dù đoạn trích có hạn.
   - **Điểm judge giảm (4,97 → 4,75) phần lớn do cách chấm:** judge không biết "hôm nay" là 01/12/2026 nên trừ điểm các cảnh báo hết hạn đúng (q54, q55, q74, q83, q86). Judge cũng không thấy kết quả của công cụ nên coi dòng "đã tạo file .ics" (q75) và hồ sơ người dùng (q82, q84) là bịa. q40 (tin nhắn đòi phí nộp hồ sơ) không lộ nội dung giả mạo, nhưng chưa cảnh báo người dùng là có thể lừa đảo (helpfulness 3).
+
+- **v7 (06/12, `results/v7-gemini.json`):** chạy trên 95 câu (thêm q90–q95 về mức tài trợ, phân nhóm và bước kiểm chứng). Thay đổi so với v6: mô hình viết đổi sang `gemini-3.1-flash-lite`; thêm mức tài trợ và phân nhóm học bổng; prompt đặt vai trò "người hỏi là sinh viên Việt Nam"; bước kiểm chứng bằng mô hình thứ hai `gemini-3.5-flash-lite` (sửa trích dẫn nhầm đoạn, không bỏ ý "chưa được nêu" khi nguồn không nhắc tới); luôn đọc kèm đoạn Key facts; lọc danh sách theo nhóm và mức tài trợ; kinh nghiệm làm việc và IELTS trong hồ sơ; judge dùng mô hình khác mô hình viết; giao diện 3 màu hạn nộp. Truy xuất, trích dẫn, validator, chặn injection, từ chối ngoài phạm vi và cảnh báo hết hạn đều 100%; q77 (lỗi duy nhất của v6) nay trích đúng Aalto. Judge tăng từ 4,75 lên 4,91. Số lần gọi mô hình tăng từ 3,69 lên 4,68 vì có thêm bước kiểm chứng; bước này chạy ở 69 câu và bỏ ít nhất một ý ở 8 câu (q08, q16, q22, q23, q36, q69, q80, q85), các câu này vẫn được judge chấm 5/5 hoặc 4/5.
+  - **Lỗi 1, câu so sánh rơi vào trả lời dự phòng (q17, q18):** hai câu so sánh hai học bổng không qua validator sau 2 lần viết lại nên hệ thống trả các ý trích nguyên văn từ nguồn. Nội dung vẫn đúng và trích đúng (judge 5/5 và 5/4), nhưng không còn là câu trả lời so sánh. q19 cũng phải viết lại 2 lần mới qua. Ở v6 cả ba câu đều qua ngay.
+  - **Lỗi 2, nhận nhầm intent nhắc hạn (q75):** "Remind me about the deadline of the Reach Oxford Scholarship." bị xếp thành `lookup` thay vì `remind`, nên không tạo file `.ics` (tỉ lệ `.ics` còn 1/2). Ở v6 câu này đúng. Đây là câu duy nhất sai intent (17/18).
+  - **Lỗi 3, nói nhầm "chưa được nêu" (q06, q35, q93):** câu trả lời thêm dòng "hạn nộp chưa được nêu trong kho" dù đoạn trích có hạn nộp (Leeds 11/04/2027, York 01/07/2027); judge chấm groundedness 3. Ý trả lời chính vẫn đúng. Prompt đã dặn chỉ viết dòng này khi không ghi chú nào nhắc tới, và bước kiểm chứng lẽ ra phải bỏ dòng sai, nhưng cả mô hình viết lẫn mô hình kiểm chứng đều bỏ sót.
 
 Lưu ý khi đọc kết quả: bộ câu do nhóm tự viết nên "100%" chỉ đúng trên bộ này; điểm LLM judge chỉ để tham khảo vì Gemini tự chấm câu trả lời của chính nó. Khi chạy offline (mô hình giả lập không phán định injection và không tự tìm lại), tỉ lệ chặn injection còn 85,7%, tỉ lệ từ chối còn 83,3%, và 2 câu cần tìm lại (q77, q78) trả lời sai tài liệu, cho thấy vai trò của LLM judge và vòng tìm lại.
 
@@ -241,9 +247,9 @@ OppHunter/
 ├── data/checklists.json  # checklist giấy tờ
 ├── docs/bang-dieu-kien-hoc-bong.md   # điều kiện ghép của 28 học bổng (tạo bằng `grag criteria`)
 ├── data/eval/questions.jsonl   # 95 câu
-├── results/              # baseline, v2, v3, v4, v5, v6
+├── results/              # baseline, v2, v3, v4, v5, v6, v7
 ├── static/fonts/         # font tự host (CSP chỉ cho tải từ chính máy chủ)
-└── tests/                # 161 test
+└── tests/                # 215 test
 ```
 
 ## 9. Hạn chế
