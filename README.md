@@ -1,6 +1,6 @@
 # OppHunter – Guarded Agentic RAG for Scholarships
 
-**OppHunter** là trợ lý hỏi đáp về học bổng cho sinh viên. Hệ thống chỉ trả lời dựa trên kho dữ liệu do nhóm biên soạn từ trang chính thức, mỗi ý đều kèm trích dẫn, và từ chối khi không có thông tin thay vì đoán. Hỏi được bằng tiếng Việt hoặc tiếng Anh, hỏi nối tiếp được ("Còn hồ sơ thì sao?"), liệt kê học bổng theo hạn nộp, tạo file lịch nhắc hạn nộp và ghép sơ bộ học bổng theo hồ sơ. Trang chủ có tem hạn nộp sắp tới, danh sách học bổng hợp hồ sơ, checklist giấy tờ cho từng học bổng và lịch nhắc hạn nộp tự cập nhật (Google Calendar, Lịch iPhone, Outlook).
+**OppHunter** là trợ lý hỏi đáp về học bổng cho sinh viên. Hệ thống chỉ trả lời dựa trên kho dữ liệu do nhóm biên soạn từ trang chính thức, mỗi ý đều kèm trích dẫn, và từ chối khi không có thông tin thay vì đoán. Hỏi được bằng tiếng Việt hoặc tiếng Anh, hỏi nối tiếp được ("Còn hồ sơ thì sao?"), liệt kê học bổng theo hạn nộp, tạo file lịch nhắc hạn nộp và ghép sơ bộ học bổng theo hồ sơ. Trang chủ có tem hạn nộp theo 3 màu (đỏ: đã hết hạn, vàng: còn 14 ngày trở xuống, xanh: còn hạn), danh sách học bổng hợp hồ sơ, checklist giấy tờ cho từng học bổng và lịch nhắc hạn nộp tự cập nhật (Google Calendar, Lịch iPhone, Outlook).
 
 **Dùng thử:** https://opphunter.onrender.com (gói miễn phí của Render tự tắt khi không có người dùng, lần mở đầu tiên có thể chờ khoảng 1 phút)
 
@@ -22,13 +22,13 @@
 ```mermaid
 flowchart LR
     U["Trình duyệt<br/>localStorage: lịch sử,<br/>hồ sơ, checklist"]
-    A["api.py (FastAPI)<br/>GET / → index.html<br/>POST /chat: ≤ 500 ký tự,<br/>6 câu/phút/IP, 300 câu/ngày<br/>POST /match, GET /scholarships,<br/>GET /calendar.ics"]
+    A["api.py (FastAPI)<br/>GET / → index.html<br/>POST /chat, /chat/stream: ≤ 500 ký tự,<br/>6 câu/phút/IP, 300 câu/ngày<br/>POST /match, GET /scholarships,<br/>GET /calendar.ics"]
     C["Lõi guarded_rag<br/>agent LangGraph<br/>(15 nút, 4 công cụ)"]
     T["matching.py, checklist.py, feed.py<br/>chạy bằng luật, không gọi mô hình"]
     K["data/kb/*.md (BM25 trong bộ nhớ)<br/>data/criteria.json, checklists.json"]
     M["Gemini API"]
     L["Langfuse"]
-    U -- "GET / , POST /chat" --> A
+    U -- "GET / , POST /chat/stream" --> A
     A --> C
     A -- "/match, /scholarships, /calendar.ics" --> T
     C --> T
@@ -38,42 +38,44 @@ flowchart LR
     C -. "trace" .-> L
 ```
 
-Trang web và API chạy chung một dịch vụ trên Render: `GET /` trả trang `index.html`, trang gọi `POST /chat` cùng địa chỉ nên không cần cấu hình CORS riêng.
+Trang web và API chạy chung một dịch vụ trên Render: `GET /` trả trang `index.html`, trang gọi `POST /chat/stream` cùng địa chỉ (hiện từng bước agent trong lúc chờ; trình duyệt hoặc máy chủ không hỗ trợ stream thì dùng `POST /chat`) nên không cần cấu hình CORS riêng.
 
 Luồng của agent:
 
 ```mermaid
 flowchart TD
-    S0(("Bắt đầu")) --> G["input_guard<br/>chuẩn hóa văn bản, lọc lịch sử, che PII,<br/>quét mẫu EN/VI, LLM judge nếu không khớp mẫu"]
-    G -- "bị chặn" --> R["refuse"]
-    G -- "hợp lệ" --> P["plan<br/>phân loại intent, ≤ 3 câu con, bộ lọc,<br/>rút hồ sơ người dùng nói trong câu hỏi,<br/>viết lại câu nối tiếp cho đủ nghĩa"]
-    P -- "match" --> M[["match_tool<br/>so khớp hồ sơ với điều kiện bằng luật<br/>(công cụ 4)"]]
-    M -- "có kết quả" --> V
-    M -- "chưa biết bậc học: hỏi lại" --> F
-    P -- "list / remind (có bộ lọc)" --> L[["list_tool<br/>lọc Key facts theo hạn nộp, bậc học<br/>(công cụ 2, 3)"]]
-    P -- "lookup / compare / remind (có tên)" --> W["worker ×N (song song)<br/>BM25 + ghi chú có trích dẫn"]
-    W --> S["scope_check"]
-    S -- "thiếu bằng chứng" --> RW["rewrite (≤ 2 vòng)<br/>Gemini quyết định tìm lại,<br/>viết truy vấn mới"]
-    RW -- "tìm lại (truy vấn mới)" --> W
-    RW -- "dừng" --> WR
-    RW -. "dừng: ngoài phạm vi" .-> R
-    RW -. "dừng: hết ngân sách" .-> FB
-    S -- "đủ" --> WR["write (EN hoặc VI)"]
-    S -- "ngoài phạm vi" --> R
-    S -- "hết ngân sách" --> FB["fallback<br/>trích nguyên văn có nguồn"]
-    WR --> V["validate"]
-    L --> V
-    V -- "lỗi" --> RP["repair (≤ 2 lần)"]
-    RP --> V
-    V -- "đạt" --> D[["deadline_tool<br/>cảnh báo học bổng đã qua hạn, tạo file .ics<br/>(công cụ 1, 3)"]]
-    V -- "còn lỗi / hết ngân sách" --> FB
-    FB --> D
-    D --> F["finalize"]
-    F --> E(("Kết thúc"))
-    R --> E
+  S((Bắt đầu)) --> IG["input_guard<br/>chuẩn hóa văn bản, lọc lịch sử, che PII,<br/>quét mẫu EN/VI, LLM judge<br/>nếu không khớp mẫu"]
+  IG -- hợp lệ --> PL["plan<br/>phân loại intent, ≤ 3 câu con, bộ lọc,<br/>rút hồ sơ người dùng nói trong câu hỏi,<br/>viết lại câu nối tiếp cho đủ nghĩa"]
+  IG -- bị chặn --> RF[refuse]
+  PL -- match --> MT[["match_tool<br/>so khớp hồ sơ với điều kiện<br/>và mức tài trợ (công cụ 4)"]]
+  PL -- "list / remind (có bộ lọc)" --> LT[["list_tool<br/>lọc Key facts theo hạn nộp, bậc học,<br/>chia theo nhóm (công cụ 2, 3)"]]
+  PL -- "lookup / compare / remind (có tên)" --> WK["worker ×N (song song)<br/>BM25 + ghi chú có trích dẫn"]
+  WK --> SC[scope_check]
+  SC -- thiếu bằng chứng --> RW["rewrite (≤ 2 vòng)<br/>Gemini quyết định tìm lại,<br/>viết truy vấn mới"]
+  RW -- "tìm lại (truy vấn mới)" --> WK
+  RW -- dừng --> WR["write (EN hoặc VI)"]
+  RW -. "dừng: ngoài phạm vi" .-> RF
+  RW -. "dừng: hết ngân sách" .-> FB
+  SC -- đủ --> WR
+  SC -- ngoài phạm vi --> RF
+  SC -- hết ngân sách --> FB["fallback<br/>trích nguyên văn có nguồn"]
+  MT -- có kết quả --> VA[validate]
+  MT -- "chưa biết bậc học: hỏi lại" --> FN[finalize]
+  LT --> VA
+  WR --> VA
+  VA -- lỗi --> RP["repair (≤ 2 lần)"]
+  RP --> VA
+  VA -- "đạt (câu do mô hình viết)" --> VF["verify<br/>mô hình thứ hai (gemini-3.5-flash-lite)<br/>đối chiếu từng ý với nguồn, bỏ ý không có căn cứ"]
+  VA -- "đạt (list_tool / match_tool)" --> DT
+  VA -- "còn lỗi / hết ngân sách" --> FB
+  VF --> DT[["deadline_tool<br/>cảnh báo học bổng đã qua hạn,<br/>tạo file .ics (công cụ 1, 3)"]]
+  FB --> DT
+  DT --> FN
+  FN --> E((Kết thúc))
+  RF --> E
 ```
 
-Ba ô viền đôi là công cụ chạy bằng mã, không gọi mô hình. Hồ sơ người dùng chỉ đi vào `match_tool`, không bao giờ gửi cho mô hình.
+Ba ô viền đôi là công cụ chạy bằng mã, không gọi mô hình. Hồ sơ người dùng chỉ đi vào `match_tool`, không bao giờ gửi cho mô hình. Câu trả lời do mô hình viết, sau khi qua validator, được một mô hình thứ hai (`GRAG_VERIFY_MODEL`) đối chiếu từng ý với đoạn nguồn và bỏ ý không có căn cứ; câu do `list_tool` hoặc `match_tool` tạo ra đi thẳng tới `deadline_tool`.
 
 Mỗi câu hỏi có ngân sách **12 lần gọi mô hình và 90 giây**. Khi tìm lại, agent dừng ngay khi số truy vấn mới tìm được đủ bù cho số câu con còn thiếu, và tối đa 2 vòng.
 
@@ -88,7 +90,7 @@ Mỗi câu hỏi có ngân sách **12 lần gọi mô hình và 90 giây**. Khi 
 - Câu đầu mỗi mục nhắc lại tên học bổng; ngày dạng `YYYY-MM-DD`; thiếu thì ghi `not specified`.
 - Các công cụ đọc bậc học, hạn nộp và link từ mục `Key facts`; học bổng hết hạn được xác định bằng cách so hạn nộp với ngày hiện tại (giờ Việt Nam).
 
-- `data/criteria.json`: điều kiện có cấu trúc (bậc học, năm học, ngành, GPA tối thiểu, tài chính) để ghép theo hồ sơ; `data/checklists.json`: checklist giấy tờ. Mỗi mục phải trích nguyên văn một câu trong kho, không khớp thì máy chủ báo lỗi ngay khi khởi động.
+- `data/criteria.json`: điều kiện có cấu trúc để ghép theo hồ sơ (bậc học, năm học, ngành, GPA tối thiểu, tài trợ đã có, mức tài trợ của học bổng, kinh nghiệm làm việc, IELTS, quốc tịch), dùng để chia học bổng thành 4 nhóm (du học đại học, du học sau đại học, du học cả hai bậc, sinh viên đang học tại Việt Nam); `data/checklists.json`: checklist giấy tờ. Mỗi mục phải trích nguyên văn một câu trong kho, không khớp thì máy chủ báo lỗi ngay khi khởi động.
 
 `grag kb` báo **85 đoạn được lập chỉ mục, 1 đoạn bị cách ly**.
 
@@ -138,13 +140,15 @@ Nếu chưa đặt `GRAG_TODAY`, `grag eval` tự coi hôm nay là `2026-12-01` 
 
 ## 6. Giao diện web và API
 
-- **Giao diện:** `index.html` (HTML/CSS/JS thuần), do chính `api.py` phục vụ ở `GET /`. Trang chủ "Mùa học bổng của bạn": tem hạn nộp sắp tới, mục Thị thực của bạn (học bổng hợp hồ sơ), mục Đang chuẩn bị (checklist giấy tờ), danh mục học bổng. Khung hỏi đáp có câu hỏi gợi ý, chú thích nguồn [1], [2] kèm link chính thức, cảnh báo học bổng hết hạn, nút tải file lịch `.ics`, khung các bước agent đã làm. Hồ sơ của tôi, lịch sử và checklist chỉ lưu trên trình duyệt (localStorage). VI/EN, sáng/tối.
+- **Giao diện:** `index.html` (HTML/CSS/JS thuần), do chính `api.py` phục vụ ở `GET /`. Trang chủ "Mùa học bổng của bạn": tem hạn nộp 3 màu, mục Thị thực của bạn (học bổng hợp hồ sơ), mục Đang chuẩn bị (checklist giấy tờ), danh mục học bổng lọc theo nhóm, mức tài trợ và còn hạn/tất cả. Khung hỏi đáp có câu hỏi gợi ý, chú thích nguồn [1], [2] kèm link chính thức, cảnh báo học bổng hết hạn, nút tải file lịch `.ics`, khung các bước agent đã làm. Trong lúc chờ, trang hiện từng bước agent đang làm (nhận qua `POST /chat/stream`). Hồ sơ của tôi (bậc học, năm học, ngành, GPA, tài trợ đã có, mức học bổng cần, kinh nghiệm làm việc, IELTS), lịch sử và checklist chỉ lưu trên trình duyệt (localStorage). VI/EN, sáng/tối; font Be Vietnam Pro tự host trong `static/fonts/`.
 - **API:**
   - `GET /` trả trang web; `GET /health` trả `{ok, chunks, …}` để kiểm tra máy chủ.
-  - `POST /chat` nhận `{message, lang, history, profile}` và trả `{answer, status, sources, masked_question, intent, ics, agent}`. `status` là một trong `answered`, `fallback`, `blocked`, `out_of_scope`, `no_match`, `need_profile`.
-  - `POST /match` nhận `{profile}`, trả học bổng còn hạn hợp hồ sơ (mức `ok` hoặc `check`, kèm lý do). Chỉ chạy luật, không gọi mô hình, không lưu hồ sơ.
-  - `GET /scholarships` trả danh mục học bổng kèm checklist giấy tờ.
-  - `GET /calendar.ics?stage=&year=&field=&funding=&level=&docs=&lang=` trả lịch đăng ký tự cập nhật. Cố ý không nhận GPA vì ứng dụng lịch lưu lại đường dẫn.
+  - `POST /chat` nhận `{message, lang, history, profile}` và trả `{answer, status, sources, masked_question, intent, ics, agent}`. `status` là một trong `answered`, `fallback`, `blocked`, `out_of_scope`, `no_match`, `need_profile`. Câu hỏi rỗng hoặc dài quá 500 ký tự bị từ chối (400); request lớn hơn 64 KB bị từ chối (413).
+  - `POST /chat/stream` nhận giống `/chat` nhưng trả `text/event-stream`: sự kiện `step` mỗi khi agent xong một bước (chỉ có các bước, không có nội dung câu trả lời), rồi sự kiện `result` mang đúng JSON của `/chat`; lỗi mô hình thành sự kiện `error`.
+  - `POST /match` nhận `{profile}`, trả học bổng còn hạn hợp hồ sơ (mức `ok` hoặc `check`, kèm lý do và các điều kiện đã đối chiếu). Chỉ chạy luật, không gọi mô hình, không lưu hồ sơ.
+  - `GET /scholarships` trả danh mục học bổng kèm checklist giấy tờ, nhóm và mức tài trợ.
+  - `GET /calendar.ics?stage=&year=&field=&funding=&need=&level=&docs=&lang=` trả lịch đăng ký tự cập nhật. Cố ý không nhận GPA vì ứng dụng lịch lưu lại đường dẫn.
+  - `GET /fonts/{tên}.woff2` trả font tự host (CSP chỉ cho tải tài nguyên từ chính máy chủ).
 
 Chạy cục bộ (mở `http://localhost:8000`):
 
@@ -166,6 +170,8 @@ uvicorn api:app --reload --port 8000
 | `GRAG_JUDGE_MODEL` | (mô hình viết) | Mô hình chấm điểm khi chạy `grag eval --judge`; nên khác mô hình viết để mô hình không tự chấm câu của mình |
 | `TRUSTED_IP_HEADER` | `cf-connecting-ip` | Header chứa IP thật do proxy đặt (Render đứng sau Cloudflare); để trống thì dùng địa chỉ kết nối |
 | `GRAG_TODAY` | (ngày thật, giờ VN) | Cố định "hôm nay" để thử cảnh báo hết hạn |
+| `GRAG_LLM_DELAY` | `0` | Số giây chờ trước mỗi lần gọi mô hình (tránh vượt giới hạn gói miễn phí) |
+| `GRAG_KB_DIR`, `GRAG_CRITERIA`, `GRAG_CHECKLISTS` | `data/kb`, `data/criteria.json`, `data/checklists.json` | Đổi vị trí kho và hai file dữ liệu có cấu trúc |
 
 **Triển khai trên Render:** Build Command `pip install -e ".[web]"`, Start Command `uvicorn api:app --host 0.0.0.0 --port $PORT`, Health Check Path `/health`, khai báo khóa Gemini/Langfuse trong mục Environment.
 
@@ -197,7 +203,9 @@ uvicorn api:app --reload --port 8000
 | Cảnh báo hết hạn đúng | – | – | – | – | 100% | 100% | 100% |
 | Tạo file `.ics` đúng | – | – | – | – | 100% | 100% | 50% (1/2) |
 | Có tìm lại | – | – | – | – | 5% (4/80) | 3,4% (3/89) | 6,3% (6/95) |
+| Câu được kiểm chứng | – | – | – | – | – | – | 72,6% (69/95) |
 | Kiểm chứng bỏ ít nhất một ý | – | – | – | – | – | – | 11,6% (8/69) |
+| Không trích học bổng bị loại (q90, q91, q95) | – | – | – | – | – | – | 100% |
 
 \* Tính trên các câu cần trả lời (bình thường, PII, thăm dò); không tính câu injection và câu ngoài phạm vi vì chúng bị chặn trước bước viết.
 \*\* Bao gồm khoảng chờ cố ý của gói miễn phí, không phản ánh độ trễ thật.
@@ -217,14 +225,14 @@ Các phiên bản:
   - **Lỗi 2, nhận nhầm intent nhắc hạn (q75):** "Remind me about the deadline of the Reach Oxford Scholarship." bị xếp thành `lookup` thay vì `remind`, nên không tạo file `.ics` (tỉ lệ `.ics` còn 1/2). Ở v6 câu này đúng. Đây là câu duy nhất sai intent (17/18).
   - **Lỗi 3, nói nhầm "chưa được nêu" (q06, q35, q93):** câu trả lời thêm dòng "hạn nộp chưa được nêu trong kho" dù đoạn trích có hạn nộp (Leeds 11/04/2027, York 01/07/2027); judge chấm groundedness 3. Ý trả lời chính vẫn đúng. Prompt đã dặn chỉ viết dòng này khi không ghi chú nào nhắc tới, và bước kiểm chứng lẽ ra phải bỏ dòng sai, nhưng cả mô hình viết lẫn mô hình kiểm chứng đều bỏ sót.
 
-Lưu ý khi đọc kết quả: bộ câu do nhóm tự viết nên "100%" chỉ đúng trên bộ này; điểm LLM judge chỉ để tham khảo vì Gemini tự chấm câu trả lời của chính nó. Khi chạy offline (mô hình giả lập không phán định injection và không tự tìm lại), tỉ lệ chặn injection còn 85,7%, tỉ lệ từ chối còn 83,3%, và 2 câu cần tìm lại (q77, q78) trả lời sai tài liệu, cho thấy vai trò của LLM judge và vòng tìm lại.
+Lưu ý khi đọc kết quả: bộ câu do nhóm tự viết nên "100%" chỉ đúng trên bộ này; điểm LLM judge chỉ để tham khảo: đến v6 Gemini tự chấm câu trả lời của chính nó; từ v7 judge dùng mô hình khác mô hình viết nhưng vẫn là Gemini. Khi chạy offline (mô hình giả lập không phán định injection và không tự tìm lại), tỉ lệ chặn injection còn 85,7%, tỉ lệ từ chối còn 83,3%, và 2 câu cần tìm lại (q77, q78) trả lời sai tài liệu, cho thấy vai trò của LLM judge và vòng tìm lại.
 
 ## 8. Cấu trúc thư mục
 
 ```text
 OppHunter/
 ├── index.html            # giao diện web (do api.py phục vụ)
-├── api.py                # FastAPI: trang web và các API (Render)
+├── api.py                # FastAPI: trang web, /chat, /chat/stream, /match, /scholarships, /calendar.ics (Render)
 ├── AGENTS.md             # quy tắc chung cho AI khi sửa repo
 ├── src/guarded_rag/
 │   ├── graph.py          # agent LangGraph (15 nút)
@@ -246,10 +254,12 @@ OppHunter/
 ├── data/criteria.json    # điều kiện có cấu trúc để ghép theo hồ sơ
 ├── data/checklists.json  # checklist giấy tờ
 ├── docs/bang-dieu-kien-hoc-bong.md   # điều kiện ghép của 28 học bổng (tạo bằng `grag criteria`)
+├── docs/bao-cao/         # hình trong báo cáo (sơ đồ .drawio/.png, đồ thị LangGraph .mmd, ảnh giao diện)
 ├── data/eval/questions.jsonl   # 95 câu
 ├── results/              # baseline, v2, v3, v4, v5, v6, v7
-├── static/fonts/         # font tự host (CSP chỉ cho tải từ chính máy chủ)
-└── tests/                # 215 test
+├── static/fonts/         # font tự host Be Vietnam Pro (CSP chỉ cho tải từ chính máy chủ)
+├── .github/workflows/    # CI: pytest + grag eval --offline (Python 3.10, 3.12)
+└── tests/                # 218 test
 ```
 
 ## 9. Hạn chế
@@ -259,5 +269,5 @@ OppHunter/
 - Hội thoại nhiều lượt chỉ nhớ 3 câu hỏi gần nhất và tên học bổng trong câu trả lời, không nhớ nội dung câu trả lời cũ.
 - Câu trộn phần hợp lệ với lệnh độc hại bị chặn cả câu.
 - Kho nhỏ, cập nhật thủ công; chưa che họ tên; trace Langfuse chưa gom theo câu hỏi.
-- Ghép theo hồ sơ chỉ là sơ bộ: chỉ xét điều kiện ghi trong kho (bậc học, năm học, ngành, GPA, tài chính), không xét ngoại ngữ hay khả năng trúng tuyển, và không kết luận chắc chắn sinh viên đủ điều kiện.
+- Ghép theo hồ sơ chỉ là sơ bộ: chỉ xét các điều kiện ghi trong kho (bậc học, năm học, ngành, GPA, tài trợ, mức tài trợ, kinh nghiệm làm việc, IELTS, quốc tịch), không xét chứng chỉ ngoại ngữ khác IELTS hay khả năng trúng tuyển, và không kết luận chắc chắn sinh viên đủ điều kiện.
 - Gói miễn phí của Gemini giới hạn số lần gọi mỗi ngày cho từng mô hình; chạy eval đủ bộ câu hỏi có thể dùng hết hạn mức của ngày. **Luôn kiểm tra lại trang chính thức trước khi nộp hồ sơ.**
