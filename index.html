@@ -118,6 +118,8 @@ section h2{font-size:21px;line-height:1.25}
 .vr .vd{grid-column:1;font-size:13px;color:var(--mut)}
 .vr .vs{grid-row:1/span 2;grid-column:2;align-self:center;font-size:11.5px;font-weight:800;letter-spacing:.04em;border:1.5px solid;border-radius:3px;padding:3px 7px;transform:rotate(-3deg);white-space:nowrap}
 .vs.ok{color:var(--stamp)}.vs.check{color:var(--gold)}
+.vk{display:block;grid-column:1;font-size:12.5px;color:var(--mut);margin-top:3px}.vk i{font-style:normal;margin-right:10px;white-space:nowrap}
+.vk i.ok{color:var(--okc)}.vk i.check{color:var(--soon)}.vk i.fail{color:var(--late)}
 .vr:hover .vn{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .note2{font-size:14px;color:var(--mut);margin:6px 0 12px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:6px;background:var(--cover);color:var(--on);font-weight:600;font-size:14px}
@@ -296,6 +298,8 @@ dialog.pd::backdrop{background:rgba(10,22,17,.5)}
    <label for="pField" data-t="pField"></label><select id="pField"></select>
    <label for="pGpa" data-t="pGpa"></label>
    <div class="two"><input id="pGpa" type="number" inputmode="decimal" min="0" max="10" step="0.01"><select id="pScale"><option value="10">/10</option><option value="4">/4</option></select></div>
+   <div id="pWorkW"><label for="pWork" data-t="pWork"></label><input id="pWork" type="number" inputmode="decimal" min="0" max="40" step="0.5"></div>
+   <label for="pIelts" data-t="pIelts"></label><select id="pIelts"></select>
    <label for="pNeed" data-t="pNeed"></label><select id="pNeed"></select>
    <label for="pFund" data-t="pFund"></label><select id="pFund"></select>
    <div class="bt"><button class="clr" id="pClr" data-t="pClr"></button><button id="pX" data-t="pX"></button><button class="pri" id="pOk" data-t="pOk"></button></div>
@@ -312,7 +316,7 @@ var T = {
   prep:"Đang chuẩn bị",prepEmpty:"Chưa theo dõi học bổng nào. Mở một học bổng rồi bấm Theo dõi để đánh dấu giấy tờ đã có.",
   all:"Tất cả học bổng",gAll:"Mọi nhóm",groups:{ug:"Du học đại học",pg:"Du học sau đại học",both:"Du học, cả hai bậc",vn:"Học bổng doanh nghiệp (SV đang học ở VN)"},cAll:"Mọi mức tài trợ",covs:{full:"Toàn phần",tuition:"Miễn học phí",partial:"Một phần",varies:"Tùy hồ sơ",cash:"Tiền thưởng"},covW:"Mức tài trợ: ",fOpen:"Còn hạn",fAll:"Tất cả",findS:"Tìm theo tên học bổng",noRes:"Không có học bổng nào khớp.",noDate:"Chưa nêu hạn",ug:"Đại học",pg:"Sau đại học",both:"Đại học và sau đại học",
   askT:"Hỏi OppHunter",askSub:"Câu trả lời lấy từ dữ liệu học bổng đã kiểm chứng và luôn kèm nguồn.",refresh:"Gợi ý khác",
-  prof:"Hồ sơ của tôi",profEmpty:"Chưa điền",profPriv:"Dùng để gợi ý học bổng hợp với bạn. Hồ sơ chỉ lưu trên trình duyệt này; máy chủ dùng nó để so khớp bằng luật, không lưu lại và không gửi cho mô hình AI.",pStage:"Bạn đang là",pYear:"Năm học",pField:"Ngành học hoặc ngành muốn học",pGpa:"GPA (không bắt buộc)",pNeed:"Mức học bổng bạn cần",needW:"cần mức ",pFund:"Tài trợ bạn đã có từ nơi khác",pClr:"Xóa hồ sơ",pX:"Đóng",pOk:"Lưu",fillProf:"Điền hồ sơ của tôi",
+  prof:"Hồ sơ của tôi",profEmpty:"Chưa điền",profPriv:"Dùng để gợi ý học bổng hợp với bạn. Hồ sơ chỉ lưu trên trình duyệt này; máy chủ dùng nó để so khớp bằng luật, không lưu lại và không gửi cho mô hình AI.",pStage:"Bạn đang là",pYear:"Năm học",pField:"Ngành học hoặc ngành muốn học",pGpa:"GPA (không bắt buộc)",pWork:"Số năm kinh nghiệm làm việc",pIelts:"IELTS (nếu có)",ieltsW:"IELTS ",workW:"%y năm kinh nghiệm",chk:{stage:"bậc học",coverage:"mức tài trợ",work:"kinh nghiệm",english:"tiếng Anh",gpa:"GPA",field:"ngành",funding:"tài trợ đã có",nationality:"quốc tịch"},chkT:"Đã đối chiếu: ",pNeed:"Mức học bổng bạn cần",needW:"cần mức ",pFund:"Tài trợ bạn đã có từ nơi khác",pClr:"Xóa hồ sơ",pX:"Đóng",pOk:"Lưu",fillProf:"Điền hồ sơ của tôi",
   cal:"Lịch nhắc hạn nộp",calSb:"Thêm vào Google Calendar, iPhone",track:"＋ Theo dõi",tracked:"✓ Đang theo dõi",kUn:"Bỏ theo dõi",kWarn:"Kho dữ liệu ghi danh mục giấy tờ của học bổng này chưa đầy đủ. Hãy xem danh mục chính xác trên trang chính thức.",kOff:"Trang chính thức ↗",deadline:"Hạn nộp",noDl:"chưa nêu hạn nộp",daysLeft:"còn %d ngày",today0:"hôm nay là hạn cuối",passed:"đã hết hạn đợt này",doneOf:"%a/%b việc đã xong",
   calMode:"Lịch gồm",calModeP:"Học bổng hợp với hồ sơ của tôi",calModeT:"Các học bổng tôi đang theo dõi",calModeA:"Mọi học bổng còn hạn",calAboutT:"Lịch gồm hạn nộp các học bổng bạn đang theo dõi, kèm mốc nhắc trước 7 ngày. Lịch tự cập nhật khi hạn nộp thay đổi.",calG:"Thêm vào Google Calendar",calW:"Thêm vào Lịch iPhone / Outlook",calCopy:"Sao chép đường dẫn lịch",calCopied:"Đã sao chép",calSub:"Đăng ký lịch tự cập nhật",
   calAboutP:"Lịch gồm hạn nộp các học bổng còn hạn hợp với hồ sơ của bạn, kèm mốc nhắc trước 7 ngày. Lịch tự cập nhật khi hạn nộp thay đổi hoặc có học bổng mới.",calAboutAll:"Lịch gồm hạn nộp mọi học bổng còn hạn, kèm mốc nhắc trước 7 ngày. Điền Hồ sơ của tôi để chỉ nhận học bổng hợp với bạn. Lịch tự cập nhật khi hạn nộp thay đổi hoặc có học bổng mới.",
@@ -327,7 +331,7 @@ var T = {
   prep:"Preparing",prepEmpty:"You aren't tracking any scholarship yet. Open one and tap Track to tick off documents.",
   all:"All scholarships",gAll:"All groups",groups:{ug:"Study abroad, undergraduate",pg:"Study abroad, postgraduate",both:"Study abroad, both levels",vn:"Corporate awards (students in Vietnam)"},cAll:"Any funding level",covs:{full:"Full",tuition:"Full tuition waiver",partial:"Partial",varies:"Varies by applicant",cash:"Cash award"},covW:"Funding: ",fOpen:"Open",fAll:"All",findS:"Search by name",noRes:"No scholarship matches.",noDate:"Not stated",ug:"Undergraduate",pg:"Postgraduate",both:"Undergraduate & postgraduate",
   askT:"Ask OppHunter",askSub:"Answers come from the verified scholarship data and always cite their sources.",refresh:"Other suggestions",
-  prof:"My profile",profEmpty:"Not filled in",profPriv:"Used to suggest scholarships that suit you. Your profile stays in this browser; the server only uses it for rule-based matching, never stores it and never sends it to the AI model.",pStage:"You are",pYear:"Year of study",pField:"Field of study (current or intended)",pGpa:"GPA (optional)",pNeed:"Scholarship level you need",needW:"needs ",pFund:"Sponsorship you already have",pClr:"Clear profile",pX:"Close",pOk:"Save",fillProf:"Fill in my profile",
+  prof:"My profile",profEmpty:"Not filled in",profPriv:"Used to suggest scholarships that suit you. Your profile stays in this browser; the server only uses it for rule-based matching, never stores it and never sends it to the AI model.",pStage:"You are",pYear:"Year of study",pField:"Field of study (current or intended)",pGpa:"GPA (optional)",pWork:"Years of work experience",pIelts:"IELTS (if any)",ieltsW:"IELTS ",workW:"%y years of work",chk:{stage:"study level",coverage:"funding",work:"work experience",english:"English",gpa:"GPA",field:"field",funding:"existing sponsorship",nationality:"nationality"},chkT:"Checked: ",pNeed:"Scholarship level you need",needW:"needs ",pFund:"Sponsorship you already have",pClr:"Clear profile",pX:"Close",pOk:"Save",fillProf:"Fill in my profile",
   cal:"Deadline calendar",calSb:"Add to Google Calendar, iPhone",track:"＋ Track",tracked:"✓ Tracking",kUn:"Stop tracking",kWarn:"The database says the document list for this scholarship is incomplete. Check the exact list on the official page.",kOff:"Official page ↗",deadline:"Deadline",noDl:"deadline not stated",daysLeft:"%d days left",today0:"deadline is today",passed:"closed for this round",doneOf:"%a/%b done",
   calMode:"Calendar includes",calModeP:"Scholarships that suit my profile",calModeT:"Scholarships I'm tracking",calModeA:"All open scholarships",calAboutT:"Deadlines of the scholarships you are tracking, with a 7-day reminder marker. The calendar updates itself when deadlines change.",calG:"Add to Google Calendar",calW:"Add to Apple Calendar / Outlook",calCopy:"Copy calendar link",calCopied:"Copied",calSub:"Subscribe to an auto-updating calendar",
   calAboutP:"Deadlines of open scholarships that suit your profile, with a 7-day reminder marker. The calendar updates itself when deadlines change or new scholarships are added.",calAboutAll:"Deadlines of all open scholarships, with a 7-day reminder marker. Fill in My profile to get only the ones that suit you. The calendar updates itself when deadlines change or new scholarships are added.",
@@ -465,6 +469,8 @@ function stampsHTML(){
   var lbl=t("stampLbl").replace("%s",x.name).replace("%d",dmy(x.deadline)).replace("%l",when(x));
   return '<button class="stamp '+(n<=14?"u":"n")+'" style="--r:'+R[i%10]+'deg;--y:'+Y[i%10]+'px;animation-delay:'+(i*.07).toFixed(2)+'s" data-open="'+esc(x.id)+'" aria-label="'+esc(lbl)+'" title="'+esc(x.name)+'">'+stampSVG(x,i)+'</button>'}).join("");
 }
+function chkHTML(cs){if(!cs||!cs.length)return "";var mk={ok:"✓",check:"?",fail:"✗"};
+ return '<span class="vk">'+esc(t("chkT"))+cs.map(function(c){return '<i class="'+c[1]+'" title="'+esc(t(c[1]))+'">'+mk[c[1]]+" "+esc(t("chk")[c[0]]||c[0])+'</i>'}).join("")+'</span>'}
 function visaHTML(){
  var h='<section class="visa"><div class="shead"><h2>'+esc(t("visa"))+'</h2>'+(profile.stage?'<button class="lnk" data-prof="1">'+esc(t("edit"))+'</button>':"")+'</div>';
  if(!profile.stage)return h+'<p class="note2">'+esc(t("visaEmpty"))+'</p><button class="btn" data-prof="1">'+esc(t("fillProf"))+'</button></section>';
@@ -474,7 +480,7 @@ function visaHTML(){
  if(!ms.length)return h+'<p class="note2">'+esc(t("visaNone"))+'</p></section>';
  var shown=visaAll?ms:ms.slice(0,6);
  h+=shown.map(function(m){var x=CAT[m.id],why=((lang==="en"?m.reasons_en:m.reasons)||[]).map(function(r,k){return k?r:r.charAt(0).toUpperCase()+r.slice(1)});
-  return '<button class="vr" data-open="'+esc(m.id)+'"><span class="vn">'+esc(x.name)+'</span><span class="vd">'+esc(t("deadline")+": "+dmy(x.deadline)+(why.length?". "+why.join("; "):""))+'</span><span class="vs '+m.status+'">'+esc(t(m.status))+'</span></button>'}).join("");
+  return '<button class="vr" data-open="'+esc(m.id)+'"><span class="vn">'+esc(x.name)+'</span><span class="vd">'+esc(t("deadline")+": "+dmy(x.deadline)+(why.length?". "+why.join("; "):""))+'</span>'+chkHTML(m.checks)+'<span class="vs '+m.status+'">'+esc(t(m.status))+'</span></button>'}).join("");
  if(ms.length>6)h+='<button class="lnk" id="visaMore">'+esc(visaAll?t("less"):t("more").replace("%d",ms.length-6))+'</button>';
  return h+'</section>';
 }
@@ -586,15 +592,17 @@ function revealLast(){
   if(i<ns.length)requestAnimationFrame(step);else bub.classList.remove("reveal")})();
 }
 function opts(sel,map,val,unset){sel.innerHTML=(unset?'<option value="">'+esc(t("unset"))+'</option>':"")+Object.keys(map).map(function(k){return '<option value="'+k+'"'+(String(val)===k?" selected":"")+'>'+esc(map[k])+'</option>'}).join("")}
-function profText(p){if(!p||!p.stage)return t("profEmpty");var x=[t("stages")[p.stage]+(p.stage==="university"&&p.year?", "+t("yearN").toLowerCase()+p.year:"")];if(p.field)x.push(t("fields")[p.field]);if(p.gpa!=null&&p.gpa!=="")x.push("GPA "+p.gpa+"/"+p.gpa_scale);if(p.need)x.push(t("needW")+t("needs")[p.need].toLowerCase());if(p.funding)x.push(t("funds")[p.funding].toLowerCase());return x.join(", ")}
+function profText(p){if(!p||!p.stage)return t("profEmpty");var x=[t("stages")[p.stage]+(p.stage==="university"&&p.year?", "+t("yearN").toLowerCase()+p.year:"")];if(p.field)x.push(t("fields")[p.field]);if(p.gpa!=null&&p.gpa!=="")x.push("GPA "+p.gpa+"/"+p.gpa_scale);if(p.work_years!=null)x.push(t("workW").replace("%y",p.work_years));if(p.ielts!=null)x.push(t("ieltsW")+(+p.ielts).toFixed(1));if(p.need)x.push(t("needW")+t("needs")[p.need].toLowerCase());if(p.funding)x.push(t("funds")[p.funding].toLowerCase());return x.join(", ")}
 function renderProf(){$("profSum").textContent=profText(profile)}
-function syncYear(){$("pYearW").style.display=$("pStage").value==="university"?"":"none"}
+function syncYear(){$("pYearW").style.display=$("pStage").value==="university"?"":"none";$("pWorkW").style.display=$("pStage").value==="graduated"?"":"none"}
 function showDlg(d){if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","")}
 function hideDlg(d){if(d.close)d.close();else d.removeAttribute("open")}
 function openProf(){
  var yrs={};for(var i=1;i<=6;i++)yrs[i]=t("yearN")+i;
  opts($("pStage"),t("stages"),profile.stage||"",true);opts($("pYear"),yrs,profile.year||"",true);
  opts($("pField"),t("fields"),profile.field||"",true);opts($("pFund"),t("funds"),profile.funding||"",true);opts($("pNeed"),t("needs"),profile.need||"",true);
+ var ie={};for(var b=4;b<=9;b+=.5)ie[b.toFixed(1)]=b.toFixed(1);opts($("pIelts"),ie,profile.ielts!=null?(+profile.ielts).toFixed(1):"",true);
+ $("pWork").value=profile.work_years!=null?profile.work_years:"";
  $("pGpa").value=profile.gpa!=null?profile.gpa:"";$("pScale").value=String(profile.gpa_scale||10);syncYear();closeSide();showDlg($("pdlg"));
 }
 function closeProf(){hideDlg($("pdlg"))}
@@ -605,6 +613,8 @@ function saveProf(){
  if((v=$("pField").value))p.field=v;
  if((v=$("pFund").value))p.funding=v;
  if((v=$("pNeed").value))p.need=v;
+ if((v=$("pIelts").value))p.ielts=+v;
+ var w=parseFloat(String($("pWork").value).replace(",","."));if(p.stage==="graduated"&&!isNaN(w)&&w>=0&&w<=40)p.work_years=w;
  var g=parseFloat(String($("pGpa").value).replace(",","."));var sc=+$("pScale").value;if(!isNaN(g)&&g>=0&&g<=sc){p.gpa=g;p.gpa_scale=sc}
  profile=p;try{localStorage.setItem("oh_profile",JSON.stringify(p))}catch(e){}
  renderProf();closeProf();if(onHome())renderHome();

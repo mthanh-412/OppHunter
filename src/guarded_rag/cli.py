@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
                         "avoids a model grading its own answers and uses its own free-tier quota")
     e.add_argument("--out", type=Path, help="write full results JSON here")
     sub.add_parser("kb", help="show indexed and quarantined chunks")
+    sub.add_parser("criteria", help="print the matching conditions of every scholarship as a Markdown table")
     for sp in (a, e):
         sp.add_argument("--offline", action="store_true", help="use the deterministic ScriptedLLM (no model needed)")
     args = p.parse_args(argv)
@@ -45,6 +46,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(kb.chunks)} chunks indexed, {len(kb.quarantined)} quarantined")
         for c, hits in kb.quarantined:
             print(f"  QUARANTINED {c.id} ({c.title}): {', '.join(hits)}")
+        return 0
+
+    if args.cmd == "criteria":
+        from . import matching, tools
+        rows = matching.criteria_table(tools.load_facts(kb), matching.load_criteria(kb, s.criteria_path))
+        print("| " + " | ".join(rows[0]) + " |\n|" + "---|" * len(rows[0]))
+        for r in rows[1:]:
+            print("| " + " | ".join(x.replace("|", "/") for x in r) + " |")
         return 0
 
     llm = _llm(args, s)

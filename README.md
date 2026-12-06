@@ -239,6 +239,7 @@ OppHunter/
 ├── data/kb/              # 29 file học bổng (.md)
 ├── data/criteria.json    # điều kiện có cấu trúc để ghép theo hồ sơ
 ├── data/checklists.json  # checklist giấy tờ
+├── docs/bang-dieu-kien-hoc-bong.md   # điều kiện ghép của 28 học bổng (tạo bằng `grag criteria`)
 ├── data/eval/questions.jsonl   # 95 câu
 ├── results/              # baseline, v2, v3, v4, v5, v6
 ├── static/fonts/         # font tự host (CSP chỉ cho tải từ chính máy chủ)

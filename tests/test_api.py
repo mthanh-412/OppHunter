@@ -149,3 +149,9 @@ def test_danh_muc_co_nhom_va_muc_tai_tro(api):
     by = {x["id"]: x for x in rows}
     assert by["chevening-scholarships-2027"]["group"] == "pg" and by["chevening-scholarships-2027"]["coverage"] == "full"
     assert all(x["group"] in ("ug", "pg", "both", "vn") and x["coverage"] for x in rows)
+
+
+def test_match_tra_ve_bang_doi_chieu(api):
+    r = TestClient(api.app).post("/match", json={"profile": {"stage": "graduated", "work_years": 3, "ielts": 7}}).json()
+    fb = next(m for m in r["matches"] if m["id"] == "fulbright-masters-scholarship-vietnam-2028")
+    assert ["work", "ok"] in fb["checks"] and ["english", "ok"] in fb["checks"]
