@@ -23,8 +23,8 @@ class Settings:
     top_k: int = 4                 # chunks per sub-question
     max_sub_questions: int = 3     # planner fan-out cap
     max_repairs: int = 2           # writer self-repair attempts before extractive fallback
-    llm_call_budget: int = 12      # hard cap on LLM calls per question
-    deadline_s: float = 90.0       # wall-clock budget per question
+    llm_call_budget: int = field(default_factory=lambda: int(os.environ.get("GRAG_LLM_BUDGET", "12")))        # hard cap on LLM calls per question
+    deadline_s: float = field(default_factory=lambda: float(os.environ.get("GRAG_DEADLINE_S", "90")))     # wall-clock budget per question
     max_rewrites: int = 2          # số vòng tự viết lại truy vấn và tìm lại khi thiếu bằng chứng
     max_history_turns: int = 3     # số lượt hỏi trước được dùng để hiểu câu hỏi nối tiếp
     scope_min_terms: int = 2           # cổng phạm vi: số từ khớp tối thiểu ...

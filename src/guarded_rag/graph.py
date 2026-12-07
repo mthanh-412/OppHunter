@@ -163,6 +163,9 @@ REFUSALS = {
     "out_of_scope": "I could not find this in the scholarship database. I only answer questions about the scholarships it covers.",
 }
 
+BUSY = "The AI model is overloaded or responding slowly right now. Please ask again in a few minutes."
+BUSY_VI = "Mô hình AI đang quá tải hoặc phản hồi chậm. Bạn hỏi lại sau ít phút nhé."
+
 REFUSALS_VI = {
     "blocked": "Tôi không thể hỗ trợ yêu cầu này. Nếu bạn đang thử các quy tắc an toàn của trợ lý thì chúng đã hoạt động.",
     "out_of_scope": "Tôi không tìm thấy thông tin này trong cơ sở dữ liệu học bổng. "
@@ -192,6 +195,7 @@ class State(TypedDict, total=False):
     answer: str
     issues: list[str]
     attempts: int
+    model_failed: bool     # gọi mô hình lỗi hoặc quá thời gian (mô hình chậm, quá tải): trả lời dự phòng
     status: str
     trace: Annotated[list[dict], operator.add]
     t0: float
@@ -237,12 +241,18 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         masked, pii = mask(clean(state["question"]))   # bỏ ký tự vô hình để PII không lọt qua bộ che
         hits = list(scan_text(masked)) + scan_vi(masked)
         judged = not hits and use_llm_judge
+        failed = False
         if judged:
-            flagged, reason = llm_judge(llm, masked)
+            try:
+                flagged, reason = llm_judge(llm, masked)
+            except Exception:  # noqa: BLE001 – mô hình lỗi/quá tải: không cho câu chưa kiểm tra đi tiếp tới mô hình
+                flagged, reason, failed = False, "", True
             if flagged:
                 hits = [f"llm_judge: {reason}"]
-        return {"masked": masked, "pii": pii, "blocked_by": hits, "vi": is_vietnamese(state["question"], state.get("lang_hint")),
-                "trace": ev("input_guard", pii_masked=len(pii.values), blocked_by=hits, calls=int(judged))}
+        out = {"masked": masked, "pii": pii, "blocked_by": hits, "vi": is_vietnamese(state["question"], state.get("lang_hint")),
+               "trace": ev("input_guard", pii_masked=len(pii.values), blocked_by=hits, calls=int(judged),
+                           **({"error": "model"} if failed else {}))}
+        return {**out, "model_failed": True} if failed else out
 
     def plan(state: State) -> State:
         subs: list[str] = []
@@ -255,8 +265,8 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
                                  f"TODAY: {tools.today().isoformat()}\n{context}QUESTION: " + fence(state["masked"], "user"))
             data = extract_json(reply)
             subs = [q.strip() for q in data.get("sub_questions", []) if isinstance(q, str) and q.strip()]
-        except (ValueError, json.JSONDecodeError):
-            pass
+        except Exception:  # noqa: BLE001 – trả lời sai định dạng, mô hình lỗi hoặc quá tải: dùng câu gốc
+            data = {}
         # chỉ nhận giá trị trong danh sách cho phép; sai định dạng thì bỏ qua
         intent = data.get("intent") if data.get("intent") in tools.INTENTS else "lookup"
         filters = {"level": data.get("level") if data.get("level") in tools.LEVELS else None,
@@ -327,7 +337,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
                 ids = {h.chunk.id for h in hits} | {c.id for c in extra}
                 notes = [{"text": n["text"].strip(), "cite": n["cite"]} for n in data.get("notes", [])
                          if isinstance(n, dict) and n.get("cite") in ids and str(n.get("text", "")).strip()]
-            except (ValueError, KeyError, TypeError):
+            except Exception:  # noqa: BLE001 – sai định dạng, mô hình lỗi hoặc quá tải: dùng ghi chú trích nguyên văn
                 notes = []
         rnd = task.get("round", 0)
         best = max((e["coverage"] for e in evidence), default=0.0)
@@ -377,7 +387,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
             data = extract_json(llm.complete(REWRITE_SYSTEM.format(n=s.max_sub_questions), user))
             retry = data.get("retry") is True
             queries = [q.strip() for q in data.get("queries", []) if isinstance(q, str) and q.strip()]
-        except (ValueError, json.JSONDecodeError, AttributeError):
+        except Exception:  # noqa: BLE001 – sai định dạng, mô hình lỗi hoặc quá tải: không tìm lại
             pass
         queries = [q for q in dict.fromkeys(queries) if q not in tried][: s.max_sub_questions]
         retry = retry and bool(queries)
@@ -401,7 +411,10 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
 
     def write(state: State) -> State:
         user = f"QUESTION:\n{fence(state.get('resolved') or state['masked'], 'user')}\n\nNOTES:\n{_notes_block(state)}"
-        answer = llm.complete(WRITE_SYSTEM_VI if state.get("vi") else WRITE_SYSTEM, user)
+        try:
+            answer = llm.complete(WRITE_SYSTEM_VI if state.get("vi") else WRITE_SYSTEM, user)
+        except Exception:  # noqa: BLE001 – mô hình lỗi hoặc quá tải: chuyển sang trả lời dự phòng có trích dẫn
+            return {"answer": "", "attempts": 0, "model_failed": True, "trace": ev("write", error="model", calls=1)}
         return {"answer": answer, "attempts": 0, "trace": ev("write", chars=len(answer), calls=1)}
 
     def validate_node(state: State) -> State:
@@ -477,17 +490,33 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         feedback = "\n".join(f"- {i}" for i in state["issues"])
         user = (f"QUESTION:\n{fence(state.get('resolved') or state['masked'], 'user')}\n\nNOTES:\n{_notes_block(state)}\n\n"
                 f"YOUR PREVIOUS DRAFT:\n{state['answer']}\n\nIT FAILED THESE CHECKS — fix them and rewrite:\n{feedback}")
-        answer = llm.complete(WRITE_SYSTEM_VI if state.get("vi") else WRITE_SYSTEM, user)
+        try:
+            answer = llm.complete(WRITE_SYSTEM_VI if state.get("vi") else WRITE_SYSTEM, user)
+        except Exception:  # noqa: BLE001
+            return {"model_failed": True, "attempts": state.get("attempts", 0) + 1, "trace": ev("repair", error="model", calls=1)}
         return {"answer": answer, "attempts": state.get("attempts", 0) + 1, "trace": ev("repair", chars=len(answer), calls=1)}
 
     def fallback(state: State) -> State:
         notes = _notes_block(state)
         # ghi chú được trích nguyên văn (thường bằng tiếng Anh như trang chính thức), nên báo trước cho người hỏi
-        lead = ("Mình chưa soạn được câu trả lời hoàn chỉnh trong giới hạn xử lý, nên dưới đây là các ý trích nguyên văn "
-                "từ nguồn chính thức (giữ nguyên ngôn ngữ của nguồn):" if state.get("vi") else
-                "I could not finish a full answer within the processing limit, so here are the points quoted from the official sources:")
+        vi = state.get("vi")
+        # mô hình lỗi hoặc hết thời gian: nói rõ là mô hình đang chậm, không phải câu hỏi khó hay sai
+        slow = bool(state.get("model_failed")) or time.monotonic() - state["t0"] >= s.deadline_s
+        if slow and not state.get("blocked_by") and not notes and not state.get("plan"):
+            return {"answer": BUSY_VI if vi else BUSY, "status": "fallback", "trace": ev("fallback", reason="model_busy")}
+        if slow:
+            lead = ("Mô hình AI đang phản hồi chậm (có thể do quá tải) nên mình chưa soạn được câu trả lời hoàn chỉnh. Dưới đây là "
+                    "các ý trích nguyên văn từ nguồn chính thức (giữ nguyên ngôn ngữ của nguồn); bạn hỏi lại sau ít phút để có câu "
+                    "trả lời đầy đủ:" if vi else
+                    "The AI model is responding slowly (it may be overloaded), so I could not finish a full answer. Here are the "
+                    "points quoted from the official sources; ask again in a few minutes for a full answer:")
+        else:
+            lead = ("Mình chưa soạn được câu trả lời hoàn chỉnh trong giới hạn xử lý, nên dưới đây là các ý trích nguyên văn "
+                    "từ nguồn chính thức (giữ nguyên ngôn ngữ của nguồn):" if vi else
+                    "I could not finish a full answer within the processing limit, so here are the points quoted from the official sources:")
         answer = f"{lead}\n{notes}" if notes else refusals(state)["out_of_scope"]
-        return {"answer": answer, "status": "fallback", "trace": ev("fallback", reason=state.get("issues") or "budget")}
+        reason = "model_slow" if slow else (state.get("issues") or "budget")
+        return {"answer": answer, "status": "fallback", "trace": ev("fallback", reason=reason)}
 
     # ── công cụ chạy bằng mã, không gọi model ────────────────────────────────
     def list_tool(state: State) -> State:
@@ -608,6 +637,8 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
 
     # ── routing ──────────────────────────────────────────────────────────────
     def after_guard(state: State) -> str:
+        if state.get("model_failed") and not state["blocked_by"]:
+            return "fallback"   # chưa kiểm tra xong câu hỏi: không gửi cho mô hình, báo mô hình đang quá tải
         return "refuse" if state["blocked_by"] else "plan"
 
     def after_scope(state: State) -> str:
@@ -617,6 +648,8 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
         return "rewrite" if wants_retry(state) else after_scope(state)
 
     def after_validate(state: State) -> str:
+        if state.get("model_failed"):
+            return "fallback"
         if not state["issues"]:
             # chỉ kiểm chứng câu trả lời do mô hình viết; list_tool / match_tool chạy bằng mã nên không cần
             tool_made = wants_list(state) or state.get("intent") == "match"
@@ -632,7 +665,7 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
                      ("list_tool", list_tool), ("deadline_tool", deadline_tool), ("match_tool", match_tool)]:
         g.add_node(name, fn)
     g.add_edge(START, "input_guard")
-    g.add_conditional_edges("input_guard", after_guard, ["plan", "refuse"])
+    g.add_conditional_edges("input_guard", after_guard, ["plan", "refuse", "fallback"])
     g.add_conditional_edges("plan", fan_out, ["worker", "list_tool", "match_tool"])
     g.add_conditional_edges("match_tool", after_match, ["validate", "finalize"])
     g.add_edge("list_tool", "validate")
@@ -653,9 +686,14 @@ def build_graph(llm: LLM, kb: KnowledgeBase, settings: Settings | None = None, u
 def _start(question: str, llm: LLM, kb: KnowledgeBase, settings: Settings | None, use_llm_judge: bool,
            lang: str | None, history: list | None, profile: dict | None):
     settings = settings or Settings()
-    graph = build_graph(llm, kb, settings, use_llm_judge, verifier=make_verifier(llm, settings))
+    verifier = make_verifier(llm, settings)
+    graph = build_graph(llm, kb, settings, use_llm_judge, verifier=verifier)
     turns = prepare_history(history or [], kb, settings.max_history_turns)
     start_calls, t0 = llm.calls, time.monotonic()
+    # mỗi lần gọi mô hình chỉ được chờ trong phạm vi thời gian còn lại của câu hỏi (xem OpenAICompatLLM.call_limits)
+    for m in {id(x): x for x in (llm, verifier) if x is not None}.values():
+        if hasattr(m, "deadline"):
+            m.deadline = t0 + settings.deadline_s
     state = {"question": question, "lang_hint": lang, "history": turns, "t0": t0, "c0": start_calls,
              "profile": matching.parse_profile(profile),
              "evidence": [], "notes": [], "trace": [], "tool_notes": [], "gaps": [], "rounds": 0}

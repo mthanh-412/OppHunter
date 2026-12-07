@@ -39,21 +39,40 @@ def extract_json(text: str) -> dict:
 
 
 class OpenAICompatLLM:
-    def __init__(self, base_url: str, model: str, api_key: str = "unused", timeout: float = 120.0, max_retries: int = 6):
+    """Client cho API kiểu OpenAI (Gemini). Mặc định mỗi lần gọi chờ tối đa 30 giây và thử lại 2 lần
+    (GRAG_LLM_TIMEOUT, GRAG_LLM_RETRIES). Khi agent đặt `deadline` (time.monotonic) cho câu hỏi đang xử lý,
+    thời gian chờ của mỗi lần gọi bị cắt theo thời gian còn lại, để mô hình chậm hoặc quá tải không giữ
+    request quá ngân sách thời gian rồi mới trả lời."""
+
+    def __init__(self, base_url: str, model: str, api_key: str = "unused", timeout: float | None = None,
+                 max_retries: int | None = None):
         if os.environ.get("LANGFUSE_PUBLIC_KEY"):
             from langfuse.openai import OpenAI
         else:
             from openai import OpenAI
 
-        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=max_retries)
+        self.timeout = float(os.environ.get("GRAG_LLM_TIMEOUT", "30")) if timeout is None else timeout
+        self.max_retries = int(os.environ.get("GRAG_LLM_RETRIES", "2")) if max_retries is None else max_retries
+        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=self.timeout, max_retries=self.max_retries)
         self.model = model
         self.calls = 0
+        self.deadline: float | None = None
+
+    def call_limits(self, now: float | None = None) -> tuple[float, int]:
+        """(thời gian chờ, số lần thử lại) cho lần gọi tiếp theo, theo thời gian còn lại của câu hỏi."""
+        if self.deadline is None:
+            return self.timeout, self.max_retries
+        left = self.deadline - (time.monotonic() if now is None else now)
+        wait = max(5.0, min(self.timeout, left))
+        return wait, (self.max_retries if left >= 2 * wait else 0)
 
     def complete(self, system: str, user: str) -> str:
         time.sleep(float(os.environ.get("GRAG_LLM_DELAY", "0")))
         self.calls += 1
+        wait, retries = self.call_limits()
+        client = self.client if self.deadline is None else self.client.with_options(timeout=wait, max_retries=retries)
         # "/no_think" disables the reasoning trace on Qwen3-style models; other models ignore it.
-        r = self.client.chat.completions.create(
+        r = client.chat.completions.create(
             model=self.model,
             temperature=0,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user + "\n/no_think"}],
@@ -178,4 +197,4 @@ def make_verifier(llm, settings):
         return None
     if isinstance(llm, ScriptedLLM) or getattr(llm, "model", None) == settings.verify_model:
         return llm
-    return OpenAICompatLLM(settings.llm_base_url, settings.verify_model, settings.llm_api_key, timeout=30.0, max_retries=3)
+    return OpenAICompatLLM(settings.llm_base_url, settings.verify_model, settings.llm_api_key)
