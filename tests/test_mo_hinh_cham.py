@@ -70,15 +70,12 @@ def test_het_ngan_sach_so_lan_goi_van_giu_thong_bao_cu():
 def test_thoi_gian_cho_moi_lan_goi_bi_cat_theo_thoi_gian_con_lai():
     llm = OpenAICompatLLM("http://127.0.0.1:9/v1", "m", timeout=30, max_retries=2)
     assert llm.call_limits() == (30, 2)          # chưa gắn vào câu hỏi nào
-    now = time.monotonic()
-    llm.deadline = now + 80
-    assert llm.call_limits(now) == (30, 2)       # còn nhiều thời gian
-    llm.deadline = now + 40
-    assert llm.call_limits(now) == (30, 0)       # không đủ cho thêm một lượt chờ: không thử lại
-    llm.deadline = now + 12
-    assert llm.call_limits(now) == (12, 0)
-    llm.deadline = now - 1
-    assert llm.call_limits(now) == (5.0, 0)      # đã quá hạn: chỉ chờ tối thiểu
+    # dùng mốc thời gian cố định: deadline - now tính bằng số thực nên so bằng approx, không so bằng tuyệt đối
+    now = 1000.0
+    for left, wait, retries in [(80, 30, 2), (40, 30, 0), (12, 12, 0), (-1, 5.0, 0)]:
+        llm.deadline = now + left
+        w, r = llm.call_limits(now)
+        assert w == pytest.approx(wait) and r == retries, (left, w, r)
 
 
 def test_mac_dinh_khong_con_thu_lai_6_lan_moi_lan_120_giay(monkeypatch):
