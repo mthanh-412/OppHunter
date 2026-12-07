@@ -44,8 +44,11 @@ def validate(answer: str, evidence: dict[str, str]) -> list[str]:
     text = answer.strip()
     if not text:
         return ["empty answer"]
-    if len(text) > MAX_CHARS:
-        issues.append(f"answer longer than {MAX_CHARS} characters")
+    # độ dài tính trên chữ người dùng đọc: trích dẫn [c:...] hiện thành [1], [2] nên không tính
+    # (câu so sánh 2 học bổng có 10–15 trích dẫn, mỗi trích dẫn tới 60 ký tự, từng làm câu trả lời bị loại oan)
+    if len(CITE.sub("", text)) > MAX_CHARS:
+        issues.append(f"answer longer than {MAX_CHARS} characters (citations not counted): keep only the key facts, "
+                      "one short bullet per fact, and do not repeat a fact")
     if re.search(r"</?\s*(untrusted|chunk)\b", text, re.I):
         issues.append("answer contains prompt fence tags")
 
