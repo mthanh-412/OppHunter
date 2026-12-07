@@ -34,6 +34,14 @@ def _refusal_only(text: str) -> bool:
     return len(text) <= 300 and len(lines) <= 2 and not CONTACT.search(text) and not re.search(r"\d", text)
 
 
+def _named_heading(body: str, evidence: dict[str, str]) -> bool:
+    """Dòng chỉ ghi tên một học bổng (vd. 'Học bổng Aalto University Excellence Scholarship 2027'), không có câu khẳng định."""
+    if not body or len(body) > 120 or CONTACT.search(body) or BARE_DOMAIN.search(body):
+        return False
+    name = re.sub(r"^(học bổng|scholarship)\s+", "", body.strip("#*: "), flags=re.I).strip()
+    return len(name) >= 4 and any(name.lower() in t.lower() for t in evidence.values()) and len(name.split()) <= 10
+
+
 def citations(answer: str) -> list[str]:
     return list(dict.fromkeys(CITE.findall(answer)))
 
@@ -65,6 +73,8 @@ def validate(answer: str, evidence: dict[str, str]) -> list[str]:
 
     for line in text.splitlines():
         body = CITE.sub("", line).strip(" -*•\t")
+        if _named_heading(body, evidence):
+            continue   # dòng tiêu đề nhóm (tên học bổng) khi so sánh; số, ngày, link trong đó vẫn bị kiểm tra bên dưới
         if len(re.findall(r"[^\W\d_]", body)) >= 15 and not body.endswith(":") and not CITE.search(line):
             issues.append(f"uncited statement: {body[:80]!r}")
 
